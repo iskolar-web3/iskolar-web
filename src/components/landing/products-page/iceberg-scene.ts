@@ -2,6 +2,7 @@ import {
 	AdditiveBlending,
 	BackSide,
 	BufferGeometry,
+	CanvasTexture,
 	CatmullRomCurve3,
 	DoubleSide,
 	Float32BufferAttribute,
@@ -16,6 +17,7 @@ import {
 	ShaderMaterial,
 	SphereGeometry,
 	TubeGeometry,
+	Vector2,
 	Vector3,
 	WebGLRenderer,
 } from "three";
@@ -34,6 +36,8 @@ import {
 export type IcebergSceneOptions = {
 	/** Heights of the product stops, from `stationHeights()`. */
 	heights: number[];
+	/** Logo image for each stop, drawn inside its marker on the route. */
+	logos: string[];
 	/** No ambient motion; the camera follows scroll without easing. */
 	reducedMotion: boolean;
 	/** Few cores, little memory, or Data Saver: lighter geometry and 30fps. */
@@ -73,6 +77,19 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const clamp = (v: number, lo: number, hi: number) =>
 	Math.min(hi, Math.max(lo, v));
 const smoothstep = (t: number) => t * t * (3 - 2 * t);
+
+// Where each product logo sits in the sky, as % of the screen in the summit
+// view: `narrow` keeps to the band between the intro and the peak, `wide` uses
+// the open sky on both sides of the title. Deeper ones are smaller and fainter.
+const SKY_SPOTS = [
+	{ narrow: [12, 44], wide: [10, 27], scale: 1, depth: 0.35 },
+	{ narrow: [30, 53], wide: [27, 36], scale: 0.72, depth: 0.8 },
+	{ narrow: [13, 61], wide: [8, 61], scale: 0.86, depth: 0.55 },
+	{ narrow: [88, 44], wide: [89, 25], scale: 0.95, depth: 0.4 },
+	{ narrow: [70, 53], wide: [80, 37], scale: 0.7, depth: 0.85 },
+	{ narrow: [86, 61], wide: [71, 62], scale: 0.88, depth: 0.5 },
+] as const;
+const SKY_DISTANCE = 110;
 
 // Cards alternate sides starting on the left; each marker sits on its card's side.
 const stopSide = (index: number) => (index % 2 === 0 ? -1 : 1);
@@ -475,9 +492,13 @@ void main() {
 
 const NODE_VERTEX = /* glsl */ `
 attribute vec3 aCenter;
+attribute vec2 aCell;
 attribute float aPassed;
 attribute float aActive;
+uniform vec2 uResolution;
+uniform float uSize;
 varying vec2 vUv;
+varying vec2 vCell;
 varying float vPassed;
 varying float vActive;
 varying float vAbove;
@@ -485,36 +506,92 @@ varying float vFade;
 void main() {
 	vec4 world = modelMatrix * vec4(aCenter, 1.0);
 	vec4 mv = viewMatrix * world;
+	float depth = -mv.z;
 	// Nudge toward the camera so the facets never clip the marker.
 	mv.xyz += normalize(-mv.xyz) * 0.6;
-	mv.xy += position.xy * (1.15 + aActive * 0.35);
+	vec4 clip = projectionMatrix * mv;
+	// Sized in screen pixels so the logo stays legible, shrinking a little
+	// when the marker is far away.
+	float size = uSize * (1.0 + aActive * 0.15) * clamp(16.0 / max(depth, 0.1), 0.55, 1.0);
+	clip.xy += position.xy * size * 2.0 / uResolution * clip.w;
+	gl_Position = clip;
 	vUv = uv;
+	vCell = aCell;
 	vPassed = aPassed;
 	vActive = aActive;
 	vAbove = smoothstep(-0.2, 0.2, world.y);
 	vFade = 1.0 - 0.75 * smoothstep(6.0, 16.0, abs(cameraPosition.y - world.y));
-	gl_Position = projectionMatrix * mv;
 }
 `;
 
 const NODE_FRAGMENT = /* glsl */ `
 uniform float uTime;
+uniform sampler2D uLogos;
+uniform vec2 uGrid;
+uniform float uLogosReady;
 varying vec2 vUv;
+varying vec2 vCell;
 varying float vPassed;
 varying float vActive;
 varying float vAbove;
 varying float vFade;
 void main() {
-	float r = length((vUv - 0.5) * 2.0);
+	vec2 q = (vUv - 0.5) * 2.0;
+	float r = length(q);
 	vec3 ink = mix(vec3(0.90, 0.95, 1.0), vec3(0.227, 0.322, 0.651), vAbove);
-	float core = smoothstep(0.25, 0.19, r) * mix(0.35, 1.0, max(vPassed, vActive));
-	float ring = smoothstep(0.045, 0.0, abs(r - 0.4)) * 0.85;
+	// White disc carrying the product logo.
+	float disc = smoothstep(0.56, 0.53, r);
+	vec2 logoUv = clamp(q / 0.84 + 0.5, 0.0, 1.0);
+	vec4 logo = texture2D(uLogos, (vCell + logoUv) / uGrid);
+	float inside = step(max(abs(q.x), abs(q.y)), 0.42) * uLogosReady;
+	vec3 face = mix(vec3(0.996, 0.996, 0.992), logo.rgb, logo.a * inside);
+	// Ring around it, and a pulse while its product is in view.
+	float ring = smoothstep(0.035, 0.0, abs(r - 0.64));
 	float wave = fract(uTime * 0.45);
-	float pulse = smoothstep(0.05, 0.0, abs(r - mix(0.42, 0.95, wave))) * (1.0 - wave) * vActive;
-	float glow = exp(-r * r * 5.0) * (0.12 + 0.4 * vActive) * (1.0 - vAbove * 0.6);
-	float alpha = clamp(max(max(core, ring), pulse * 0.9) + glow, 0.0, 1.0) * vFade;
-	vec3 col = mix(ink, vec3(1.0), core * vActive * (1.0 - vAbove) * 0.5);
-	gl_FragColor = vec4(col, alpha);
+	float pulse = smoothstep(0.03, 0.0, abs(r - mix(0.68, 0.98, wave))) * (1.0 - wave) * vActive;
+	float glow = exp(-r * r * 3.0) * 0.35 * vActive * (1.0 - vAbove * 0.6);
+	vec3 col = mix(ink, face, disc);
+	float alpha = max(max(disc * mix(0.82, 1.0, max(vPassed, vActive)), ring * 0.9), max(pulse * 0.85, glow));
+	gl_FragColor = vec4(col, alpha * vFade);
+}
+`;
+
+// Product logos drawn far out in the sky as part of it: a deeper shade of the
+// sky behind them, fading into the haze near the horizon.
+const SKY_LOGO_VERTEX = /* glsl */ `
+attribute vec3 aCenter;
+attribute vec2 aCell;
+attribute float aSize;
+attribute float aAlpha;
+varying vec2 vUv;
+varying vec2 vCell;
+varying float vAlpha;
+varying float vUp;
+void main() {
+	vec4 mv = viewMatrix * vec4(aCenter, 1.0);
+	mv.xy += position.xy * aSize;
+	vec3 dir = normalize(aCenter - cameraPosition);
+	vUp = dir.y;
+	vAlpha = aAlpha * smoothstep(0.0, 0.1, dir.y);
+	vUv = uv;
+	vCell = aCell;
+	gl_Position = projectionMatrix * mv;
+}
+`;
+
+const SKY_LOGO_FRAGMENT = /* glsl */ `
+${COMMON}
+uniform sampler2D uLogos;
+uniform vec2 uGrid;
+uniform float uLogosReady;
+varying vec2 vUv;
+varying vec2 vCell;
+varying float vAlpha;
+varying float vUp;
+void main() {
+	float shape = texture2D(uLogos, (vCell + vUv) / uGrid).a;
+	vec3 col = mix(skyColor(vUp), vec3(0.227, 0.322, 0.651), 0.6);
+	gl_FragColor = vec4(col, shape * vAlpha * uLogosReady);
 }
 `;
 
@@ -660,7 +737,7 @@ export function createIcebergScene(
 	canvas: HTMLCanvasElement,
 	options: IcebergSceneOptions,
 ): IcebergScene {
-	const { heights, reducedMotion, lowEnd } = options;
+	const { heights, logos, reducedMotion, lowEnd } = options;
 	const coarse = globalThis.matchMedia?.("(pointer: coarse)").matches ?? false;
 	const deviceDpr = window.devicePixelRatio || 1;
 	const maxDpr = lowEnd ? 1 : coarse ? 1.5 : 1.75;
@@ -744,12 +821,34 @@ export function createIcebergScene(
 	);
 	berg.add(new Mesh(route.geometry, routeMaterial));
 
+	// Product logos packed into one small texture, a cell per marker.
+	const logoCell = 128;
+	const gridCols = 4;
+	const gridRows = Math.max(1, Math.ceil(route.nodes.length / gridCols));
+	const logoCanvas = document.createElement("canvas");
+	logoCanvas.width = gridCols * logoCell;
+	logoCanvas.height = gridRows * logoCell;
+	const logoTexture = track(new CanvasTexture(logoCanvas));
+
 	const nodeGeometry = track(billboardGeometry(route.nodes.length));
 	nodeGeometry.setAttribute(
 		"aCenter",
 		new InstancedBufferAttribute(
 			new Float32Array(route.nodes.flatMap((n) => [n.x, n.y, n.z])),
 			3,
+		),
+	);
+	// Texture rows run bottom up, canvas rows top down.
+	nodeGeometry.setAttribute(
+		"aCell",
+		new InstancedBufferAttribute(
+			new Float32Array(
+				route.nodes.flatMap((_, i) => [
+					i % gridCols,
+					gridRows - 1 - Math.floor(i / gridCols),
+				]),
+			),
+			2,
 		),
 	);
 	const passedAttr = new InstancedBufferAttribute(
@@ -766,7 +865,14 @@ export function createIcebergScene(
 		new ShaderMaterial({
 			vertexShader: NODE_VERTEX,
 			fragmentShader: NODE_FRAGMENT,
-			uniforms: { uTime: { value: 0 } },
+			uniforms: {
+				uTime: { value: 0 },
+				uLogos: { value: logoTexture },
+				uGrid: { value: new Vector2(gridCols, gridRows) },
+				uLogosReady: { value: 0 },
+				uResolution: { value: new Vector2(1, 1) },
+				uSize: { value: 76 },
+			},
 			transparent: true,
 			depthWrite: false,
 		}),
@@ -775,6 +881,83 @@ export function createIcebergScene(
 	nodes.frustumCulled = false;
 	nodes.renderOrder = 2;
 	berg.add(nodes);
+
+	// The same logos, far out in the sky. Placed from the summit view in
+	// buildKeys, so they frame the title on any screen.
+	const skyCount = route.nodes.length;
+	const skyCenter = new InstancedBufferAttribute(
+		new Float32Array(skyCount * 3),
+		3,
+	);
+	const skySize = new InstancedBufferAttribute(new Float32Array(skyCount), 1);
+	const skyGeometry = track(billboardGeometry(skyCount));
+	skyGeometry.setAttribute("aCenter", skyCenter);
+	skyGeometry.setAttribute("aSize", skySize);
+	skyGeometry.setAttribute("aCell", nodeGeometry.getAttribute("aCell"));
+	skyGeometry.setAttribute(
+		"aAlpha",
+		new InstancedBufferAttribute(
+			new Float32Array(
+				Array.from(
+					{ length: skyCount },
+					(_, i) => 0.3 - SKY_SPOTS[i % SKY_SPOTS.length].depth * 0.14,
+				),
+			),
+			1,
+		),
+	);
+	const skyMaterial = track(
+		new ShaderMaterial({
+			vertexShader: SKY_LOGO_VERTEX,
+			fragmentShader: SKY_LOGO_FRAGMENT,
+			uniforms: {
+				uLogos: { value: logoTexture },
+				uGrid: { value: new Vector2(gridCols, gridRows) },
+				uLogosReady: { value: 0 },
+			},
+			transparent: true,
+			depthWrite: false,
+		}),
+	);
+	const skyLogos = new Mesh(skyGeometry, skyMaterial);
+	skyLogos.frustumCulled = false;
+	// Behind the clouds, so they drift across in front.
+	skyLogos.renderOrder = -1;
+	scene.add(skyLogos);
+
+	const loadLogo = (src: string) => {
+		const image = new Image();
+		image.decoding = "async";
+		image.src = src;
+		return image.decode().then(
+			() => image,
+			() => null,
+		);
+	};
+	Promise.all(logos.slice(0, route.nodes.length).map(loadLogo)).then(
+		(images) => {
+			const context = logoCanvas.getContext("2d");
+			if (disposed || !context) return;
+			images.forEach((image, i) => {
+				if (!image?.naturalWidth) return;
+				// Fit inside the cell with a margin so mipmaps never bleed.
+				const box = logoCell * 0.84;
+				const scale = Math.min(
+					box / image.naturalWidth,
+					box / image.naturalHeight,
+				);
+				const w = image.naturalWidth * scale;
+				const h = image.naturalHeight * scale;
+				const x = (i % gridCols) * logoCell + (logoCell - w) / 2;
+				const y = Math.floor(i / gridCols) * logoCell + (logoCell - h) / 2;
+				context.drawImage(image, x, y, w, h);
+			});
+			logoTexture.needsUpdate = true;
+			nodeMaterial.uniforms.uLogosReady.value = 1;
+			skyMaterial.uniforms.uLogosReady.value = 1;
+			requestDraw();
+		},
+	);
 
 	// Sea surface.
 	const waterSegments = lowEnd ? 48 : 96;
@@ -994,6 +1177,37 @@ export function createIcebergScene(
 		);
 	}
 
+	// Casts each sky spot out from the summit view to a fixed point far away,
+	// sized to read at a comfortable size there. After that they stay put in
+	// the world, so they move only as the sky does.
+	function placeSkyLogos(
+		hero: Key,
+		narrow: boolean,
+		cssHeight: number,
+		tanV: number,
+	) {
+		cameraPose(hero, 0);
+		probe.fov = camera.fov;
+		probe.aspect = camera.aspect;
+		probe.updateProjectionMatrix();
+		probe.position.copy(pose.position);
+		probe.lookAt(pose.target);
+		probe.updateMatrixWorld();
+		const ray = new Vector3();
+		for (let i = 0; i < skyCount; i++) {
+			const spot = SKY_SPOTS[i % SKY_SPOTS.length];
+			const [x, y] = narrow ? spot.narrow : spot.wide;
+			ray.set(x / 50 - 1, 1 - y / 50, 0.5).unproject(probe);
+			ray.sub(probe.position).normalize().multiplyScalar(SKY_DISTANCE);
+			ray.add(probe.position);
+			skyCenter.setXYZ(i, ray.x, ray.y, ray.z);
+			const pixels = (narrow ? 44 : 72) * spot.scale;
+			skySize.setX(i, (pixels / (cssHeight / 2)) * SKY_DISTANCE * tanV);
+		}
+		skyCenter.needsUpdate = true;
+		skySize.needsUpdate = true;
+	}
+
 	function buildKeys(layout: ExperienceLayout) {
 		const width = canvas.clientWidth || layout.width;
 		const height = canvas.clientHeight || layout.height;
@@ -1039,6 +1253,7 @@ export function createIcebergScene(
 				reveal: 0,
 			},
 		];
+		placeSkyLogos(next[0], width < 768, height, tanV);
 
 		heights.forEach((y, i) => {
 			const nodeX = layout.stations[i]?.nodeX ?? null;
@@ -1132,6 +1347,7 @@ export function createIcebergScene(
 
 		const camY = camera.position.y;
 		clouds.visible = camY > -2;
+		skyLogos.visible = camY > -2;
 		shafts.visible = camY < 4;
 		particles.visible = camY < 4;
 
@@ -1227,6 +1443,8 @@ export function createIcebergScene(
 		const height = canvas.clientHeight;
 		if (!width || !height) return;
 		renderer.setSize(width, height, false);
+		nodeMaterial.uniforms.uResolution.value.set(width * dpr, height * dpr);
+		nodeMaterial.uniforms.uSize.value = (coarse ? 64 : 76) * dpr;
 		particleMaterial.uniforms.uPixel.value =
 			(height * dpr * 0.5) / Math.tan((camera.fov * Math.PI) / 360);
 		if (lastLayout) buildKeys(lastLayout);

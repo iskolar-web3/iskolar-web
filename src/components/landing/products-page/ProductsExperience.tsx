@@ -36,95 +36,154 @@ function linkFor(product: Product) {
 	return { href: product.href, external: product.href.startsWith("http") };
 }
 
+// Card outline cut like a slab of ice: two wide chipped corners on one
+// diagonal, two small ones on the other. Mirrored for cards on the right.
+// Outline points as px from a named edge (left/right, top/bottom), so the
+// shape holds at any card size. The wide corners break in two steps, like
+// chipped ice; the other two are small clean cuts.
+const SHARD_POINTS = [
+	["left", 40, "top", 0],
+	["right", 12, "top", 0],
+	["right", 0, "top", 12],
+	["right", 0, "bottom", 48],
+	["right", 14, "bottom", 14],
+	["right", 44, "bottom", 0],
+	["left", 12, "bottom", 0],
+	["left", 0, "bottom", 12],
+	["left", 0, "top", 46],
+	["left", 12, "top", 16],
+] as const;
+
+function shardOutline(mirror: boolean) {
+	const at = (px: number, fromFar: boolean) =>
+		fromFar ? `calc(100% - ${px}px)` : `${px}px`;
+	const points = SHARD_POINTS.map(([side, x, end, y]) => {
+		const fromRight = (side === "right") !== mirror;
+		return `${at(x, fromRight)} ${at(y, end === "bottom")}`;
+	});
+	return `polygon(${points.join(", ")})`;
+}
+const SHARD = shardOutline(false);
+const SHARD_MIRROR = shardOutline(true);
+
 function ProductCard({
 	product,
 	index,
 	under,
+	mirror,
 	cardRef,
 }: {
 	product: Product;
 	index: number;
 	under: boolean;
+	mirror: boolean;
 	cardRef: (node: HTMLElement | null) => void;
 }) {
 	const link = linkFor(product);
 	const titleId = `product-${product.id}-title`;
+	const outline = mirror ? SHARD_MIRROR : SHARD;
+	// The rim catches light at the wide top cut and fades along the sides.
+	const light = mirror ? "225deg" : "135deg";
+	const ink = under ? "240,247,255" : "58,82,166";
+	const rim = `linear-gradient(${light}, rgba(${ink},${under ? 0.55 : 0.35}), rgba(${ink},0.1) 35%, rgba(${ink},0.06) 70%, rgba(${ink},${under ? 0.28 : 0.2}))`;
 	return (
 		<article
 			ref={cardRef}
 			aria-labelledby={titleId}
-			className={`rounded-3xl border p-2 backdrop-blur-md ${
-				under
-					? "border-white/12 bg-[rgba(8,17,56,0.62)] text-tertiary shadow-[0_40px_90px_-40px_rgba(2,6,24,0.9)]"
-					: "border-secondary/10 bg-card/85 text-secondary shadow-[0_40px_90px_-45px_rgba(58,82,166,0.6)]"
-			}`}
+			className={`relative isolate ${under ? "text-tertiary" : "text-secondary"}`}
 		>
-			<div
-				className={`rounded-[1.25rem] p-6 sm:p-8 ${
-					under ? "bg-white/[0.03]" : "bg-secondary/[0.025]"
+			{/* Soft shadow under the slab; clip-path would cut a box-shadow off. */}
+			<span
+				aria-hidden
+				className={`absolute inset-x-10 top-16 -bottom-6 -z-10 rounded-full blur-3xl ${
+					under ? "bg-[rgba(2,6,24,0.7)]" : "bg-secondary/25"
 				}`}
+			/>
+			<div
+				className="p-px backdrop-blur-md"
+				style={{ clipPath: outline, background: rim }}
 			>
-				<div className="flex items-center gap-4">
-					<span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-card shadow-[0_14px_30px_-14px_rgba(58,82,166,0.7)] ring-1 ring-secondary/10">
-						<img
-							src={product.logo}
-							alt=""
-							aria-hidden
-							decoding="async"
-							loading="lazy"
-							className="h-9 w-9 object-contain"
-						/>
-					</span>
-					<div className="min-w-0">
-						<p className="text-[11px] font-medium uppercase tracking-[0.2em] tabular-nums opacity-60">
-							Stop {String(index + 1).padStart(2, "0")}
-						</p>
-						<p className="mt-1 text-sm opacity-85">{product.stage}</p>
-					</div>
-				</div>
-
-				<h2
-					id={titleId}
-					className="mt-6 text-4xl tracking-tight break-words sm:text-5xl"
-				>
-					{product.name}
-				</h2>
-				<p className="mt-3 text-lg leading-snug text-pretty opacity-90">
-					{product.tagline}
-				</p>
-				<p className="mt-3 text-[0.95rem] leading-relaxed text-pretty opacity-70">
-					{product.description}
-				</p>
-
 				<div
-					className={`mt-7 flex flex-wrap items-center justify-between gap-3 border-t pt-5 ${
-						under ? "border-white/10" : "border-secondary/10"
+					className={`relative px-6 py-7 sm:px-8 sm:py-9 ${
+						under ? "bg-[rgba(9,18,58,0.7)]" : "bg-[rgba(254,254,253,0.88)]"
 					}`}
+					style={{ clipPath: outline }}
 				>
-					<span className="inline-flex items-center gap-1.5 text-xs opacity-75">
-						<Users className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
-						{product.audience}
-					</span>
-					{link && (
-						<a
-							href={link.href}
-							{...(link.external && {
-								target: "_blank",
-								rel: "noopener noreferrer",
-							})}
-							className={`group/cta inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition-colors ${
-								under
-									? "bg-tertiary text-secondary hover:bg-white"
-									: "bg-secondary text-tertiary hover:bg-secondary/90"
-							}`}
-						>
-							Visit {product.name}
-							<ArrowUpRight
-								className="h-4 w-4 transition-transform group-hover/cta:-translate-y-0.5 group-hover/cta:translate-x-0.5 motion-reduce:transition-none"
-								strokeWidth={1.75}
+					{/* One facet catching light in the opposite top corner */}
+					<span
+						aria-hidden
+						className={`pointer-events-none absolute top-0 h-32 w-44 ${
+							mirror ? "left-0" : "right-0"
+						}`}
+						style={{
+							clipPath: mirror
+								? "polygon(0 0, 100% 0, 0 100%)"
+								: "polygon(0 0, 100% 0, 100% 100%)",
+							background: `linear-gradient(${mirror ? "135deg" : "225deg"}, rgba(${under ? "255,255,255,0.15" : "58,82,166,0.09"}), transparent 70%)`,
+						}}
+					/>
+					<div className="flex items-center gap-4">
+						<span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-card shadow-[0_14px_30px_-14px_rgba(58,82,166,0.7)] ring-1 ring-secondary/10">
+							<img
+								src={product.logo}
+								alt=""
+								aria-hidden
+								decoding="async"
+								loading="lazy"
+								className="h-9 w-9 object-contain"
 							/>
-						</a>
-					)}
+						</span>
+						<div className="min-w-0">
+							<p className="text-[11px] font-medium uppercase tracking-[0.2em] tabular-nums opacity-60">
+								Stop {String(index + 1).padStart(2, "0")}
+							</p>
+							<p className="mt-1 text-sm opacity-85">{product.stage}</p>
+						</div>
+					</div>
+
+					<h2
+						id={titleId}
+						className="mt-6 text-4xl tracking-tight break-words sm:text-5xl"
+					>
+						{product.name}
+					</h2>
+					<p className="mt-3 text-lg leading-snug text-pretty opacity-90">
+						{product.tagline}
+					</p>
+					<p className="mt-3 text-[0.95rem] leading-relaxed text-pretty opacity-70">
+						{product.description}
+					</p>
+
+					<div
+						className={`mt-7 flex flex-wrap items-center justify-between gap-3 border-t pt-5 ${
+							under ? "border-white/10" : "border-secondary/10"
+						}`}
+					>
+						<span className="inline-flex items-center gap-1.5 text-xs opacity-75">
+							<Users className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+							{product.audience}
+						</span>
+						{link && (
+							<a
+								href={link.href}
+								{...(link.external && {
+									target: "_blank",
+									rel: "noopener noreferrer",
+								})}
+								className={`group/cta inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+									under
+										? "bg-tertiary text-secondary hover:bg-white"
+										: "bg-secondary text-tertiary hover:bg-secondary/90"
+								}`}
+							>
+								Visit {product.name}
+								<ArrowUpRight
+									className="h-4 w-4 transition-transform group-hover/cta:-translate-y-0.5 group-hover/cta:translate-x-0.5 motion-reduce:transition-none"
+									strokeWidth={1.75}
+								/>
+							</a>
+						)}
+					</div>
 				</div>
 			</div>
 		</article>
@@ -185,6 +244,7 @@ function ProductStop({
 							product={product}
 							index={index}
 							under={under}
+							mirror={!left}
 							cardRef={cardRef}
 						/>
 					</MotionItem>
@@ -310,6 +370,7 @@ export default function ProductsExperience() {
 					try {
 						scene = createIcebergScene(canvas, {
 							heights: HEIGHTS,
+							logos: products.map((p) => p.logo),
 							reducedMotion: prefersReducedMotion(),
 							lowEnd: isLowEndDevice(),
 							onReady: () => setReady(true),
