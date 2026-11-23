@@ -76,6 +76,7 @@ export const products: Product[] = [
 			"A verified company directory, one click apply, and coaching programs built for students.",
 		audience: "Students, coaches, and employers",
 		status: "Live",
+		href: "https://vocation.iskolar.io",
 	},
 	{
 		id: "verity",
