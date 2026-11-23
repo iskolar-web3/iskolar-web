@@ -338,12 +338,27 @@ export default function ProductsExperience() {
 		measure();
 		const observer = new ResizeObserver(schedule);
 		observer.observe(root);
-		window.addEventListener("resize", schedule);
+		// Phones resize the window whenever the address bar slides in or out.
+		// The cards barely move, so only a real resize triggers a re-measure.
+		const touch = globalThis.matchMedia?.("(pointer: coarse)").matches;
+		let lastWidth = window.innerWidth;
+		let lastHeight = window.innerHeight;
+		const onResize = () => {
+			const width = window.innerWidth;
+			const height = window.innerHeight;
+			if (touch && width === lastWidth && Math.abs(height - lastHeight) < 160) {
+				return;
+			}
+			lastWidth = width;
+			lastHeight = height;
+			schedule();
+		};
+		window.addEventListener("resize", onResize);
 		document.fonts?.ready.then(schedule).catch(() => {});
 		return () => {
 			cancelAnimationFrame(frame);
 			observer.disconnect();
-			window.removeEventListener("resize", schedule);
+			window.removeEventListener("resize", onResize);
 		};
 	}, [measure]);
 

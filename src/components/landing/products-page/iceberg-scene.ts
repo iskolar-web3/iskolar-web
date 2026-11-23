@@ -4,15 +4,18 @@ import {
 	BufferGeometry,
 	CanvasTexture,
 	CatmullRomCurve3,
+	DataTexture,
 	DoubleSide,
 	Float32BufferAttribute,
 	Group,
 	InstancedBufferAttribute,
 	InstancedBufferGeometry,
+	LinearFilter,
 	Mesh,
 	PerspectiveCamera,
 	PlaneGeometry,
 	Points,
+	RepeatWrapping,
 	Scene,
 	ShaderMaterial,
 	SphereGeometry,
@@ -90,6 +93,12 @@ const SKY_SPOTS = [
 	{ narrow: [86, 61], wide: [71, 62], scale: 0.88, depth: 0.5 },
 ] as const;
 const SKY_DISTANCE = 110;
+
+// Most pixels a touch screen draws per frame (about a 1080p frame).
+const TOUCH_PIXEL_BUDGET = 1.6e6;
+// Frame interval while nothing is scrolling on touch screens. The waves and
+// clouds drift slowly enough that 30fps looks the same as 60.
+const IDLE_GAP = 1000 / 30;
 
 // Cards alternate sides starting on the left; each marker sits on its card's side.
 const stopSide = (index: number) => (index % 2 === 0 ? -1 : 1);
@@ -497,6 +506,7 @@ attribute float aPassed;
 attribute float aActive;
 uniform vec2 uResolution;
 uniform float uSize;
+uniform float uFocus;
 varying vec2 vUv;
 varying vec2 vCell;
 varying float vPassed;
@@ -511,8 +521,9 @@ void main() {
 	mv.xyz += normalize(-mv.xyz) * 0.6;
 	vec4 clip = projectionMatrix * mv;
 	// Sized in screen pixels so the logo stays legible, shrinking a little
-	// when the marker is far away.
-	float size = uSize * (1.0 + aActive * 0.15) * clamp(16.0 / max(depth, 0.1), 0.55, 1.0);
+	// beyond the stop in view (the camera focus distance), so a far camera on
+	// a tablet still shows full size logos.
+	float size = uSize * (1.0 + aActive * 0.15) * clamp(max(uFocus, 16.0) / max(depth, 0.1), 0.55, 1.0);
 	clip.xy += position.xy * size * 2.0 / uResolution * clip.w;
 	gl_Position = clip;
 	vUv = uv;
@@ -629,18 +640,15 @@ varying float vShade;
 varying float vSeed;
 varying float vFade;
 varying float vDist;
-float hash2(vec2 p) {
-	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-}
+uniform sampler2D uNoise;
+// Value noise from a small tiling texture of random texels. Bending the
+// lookup inside each cell gives the same smoothstep blend as hashing four
+// corners, from one filtered read instead of four sines.
 float noise2(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);
-	vec2 u = f * f * (3.0 - 2.0 * f);
-	return mix(
-		mix(hash2(i), hash2(i + vec2(1.0, 0.0)), u.x),
-		mix(hash2(i + vec2(0.0, 1.0)), hash2(i + vec2(1.0, 1.0)), u.x),
-		u.y
-	);
+	f = f * f * (3.0 - 2.0 * f);
+	return texture2D(uNoise, (i + f + 0.5) / 64.0).r;
 }
 void main() {
 	float n = noise2(vUv * 3.0 + vSeed * 17.0) * 0.55
@@ -742,11 +750,27 @@ export function createIcebergScene(
 	const deviceDpr = window.devicePixelRatio || 1;
 	const maxDpr = lowEnd ? 1 : coarse ? 1.5 : 1.75;
 	const minDpr = 0.75;
+	// Lowered by adapt() when frames run slow.
+	let dprLimit = maxDpr;
 	let dpr = Math.min(deviceDpr, maxDpr);
+	// Tablets would draw several million pixels at full density, so touch
+	// screens share a fixed pixel budget. Phones stay at their usual density;
+	// big screens drop toward 1x and get multisampling to keep edges clean,
+	// which tile based mobile GPUs resolve almost for free.
+	const budgetDpr = (width: number, height: number) =>
+		coarse
+			? Math.max(1, Math.sqrt(TOUCH_PIXEL_BUDGET / (width * height)))
+			: Number.POSITIVE_INFINITY;
+	const screenWidth = window.screen?.width || 0;
+	const screenHeight = window.screen?.height || 0;
+	const largeTouch =
+		coarse &&
+		screenWidth * screenHeight > 0 &&
+		budgetDpr(screenWidth, screenHeight) < 1.4;
 
 	const renderer = new WebGLRenderer({
 		canvas,
-		antialias: !lowEnd && deviceDpr < 2,
+		antialias: !lowEnd && (largeTouch || deviceDpr < 2),
 		alpha: false,
 		stencil: false,
 		powerPreference: "default",
@@ -780,7 +804,9 @@ export function createIcebergScene(
 	);
 	const dome = new Mesh(track(new SphereGeometry(1, 32, 16)), domeMaterial);
 	dome.scale.setScalar(150);
-	dome.renderOrder = -1;
+	// Drawn after the ice at the far plane, so pixels the iceberg already
+	// covers fail the depth test and skip the sky shader.
+	dome.renderOrder = 10;
 	dome.frustumCulled = false;
 	scene.add(dome);
 
@@ -872,6 +898,7 @@ export function createIcebergScene(
 				uLogosReady: { value: 0 },
 				uResolution: { value: new Vector2(1, 1) },
 				uSize: { value: 76 },
+				uFocus: { value: 16 },
 			},
 			transparent: true,
 			depthWrite: false,
@@ -1031,11 +1058,23 @@ export function createIcebergScene(
 		"aSeed",
 		new InstancedBufferAttribute(cloudSeed, 1),
 	);
+	// Own seed, so the shafts and particles placed after this keep their spots.
+	const noiseRandom = seeded(11);
+	const noiseData = new Uint8Array(64 * 64 * 4);
+	for (let i = 0; i < noiseData.length; i++) {
+		noiseData[i] = Math.floor(noiseRandom() * 256);
+	}
+	const noiseTexture = track(new DataTexture(noiseData, 64, 64));
+	noiseTexture.wrapS = RepeatWrapping;
+	noiseTexture.wrapT = RepeatWrapping;
+	noiseTexture.magFilter = LinearFilter;
+	noiseTexture.minFilter = LinearFilter;
+	noiseTexture.needsUpdate = true;
 	const cloudMaterial = track(
 		new ShaderMaterial({
 			vertexShader: CLOUD_VERTEX,
 			fragmentShader: CLOUD_FRAGMENT,
-			uniforms: { uTime: { value: 0 } },
+			uniforms: { uTime: { value: 0 }, uNoise: { value: noiseTexture } },
 			transparent: true,
 			depthWrite: false,
 		}),
@@ -1201,7 +1240,7 @@ export function createIcebergScene(
 			ray.sub(probe.position).normalize().multiplyScalar(SKY_DISTANCE);
 			ray.add(probe.position);
 			skyCenter.setXYZ(i, ray.x, ray.y, ray.z);
-			const pixels = (narrow ? 44 : 72) * spot.scale;
+			const pixels = (narrow ? 58 : 94) * spot.scale;
 			skySize.setX(i, (pixels / (cssHeight / 2)) * SKY_DISTANCE * tanV);
 		}
 		skyCenter.needsUpdate = true;
@@ -1257,8 +1296,9 @@ export function createIcebergScene(
 
 		heights.forEach((y, i) => {
 			const nodeX = layout.stations[i]?.nodeX ?? null;
-			// Side by side cards leave a narrow lane; stacked cards sit on top.
-			const share = nodeX === null ? 0.4 : 0.15;
+			// Side by side cards leave a narrow lane, a little wider on portrait
+			// tablets; stacked cards sit on top of the berg.
+			const share = nodeX === null ? 0.4 : aspect < 1 ? 0.2 : 0.15;
 			const frameRadius = clamp(profile(y), 3.4, 5.6);
 			const key: Key = {
 				scroll: scrolls[i + 1] ?? scrolls[scrolls.length - 1],
@@ -1317,7 +1357,11 @@ export function createIcebergScene(
 	let disposed = false;
 	let frameGap = lowEnd ? 1000 / 30 : 1000 / 60;
 	let slowFrames = 0;
-	let averageGap = frameGap;
+	// Measured frame interval relative to the one aimed for.
+	let averageLag = 1;
+	// Last time the page scrolled or the camera was still catching up.
+	let lastActivity = 0;
+	let seenScroll = window.scrollY;
 
 	function update(dt: number) {
 		const target = window.scrollY;
@@ -1373,6 +1417,7 @@ export function createIcebergScene(
 		routeMaterial.uniforms.uTime.value = time;
 		routeMaterial.uniforms.uReveal.value = state.reveal;
 		nodeMaterial.uniforms.uTime.value = time;
+		nodeMaterial.uniforms.uFocus.value = state.dist;
 		cloudMaterial.uniforms.uTime.value = time;
 		shaftMaterial.uniforms.uTime.value = time;
 		particleMaterial.uniforms.uTime.value = time;
@@ -1388,31 +1433,40 @@ export function createIcebergScene(
 	}
 
 	// Drop resolution, then frame rate, if the device can't keep up.
-	function adapt(gap: number) {
-		averageGap = lerp(averageGap, gap, 0.05);
-		if (averageGap > frameGap * 1.45) slowFrames++;
+	function adapt(gap: number, aim: number) {
+		averageLag = lerp(averageLag, gap / aim, 0.05);
+		if (averageLag > 1.45) slowFrames++;
 		else slowFrames = Math.max(0, slowFrames - 2);
 		if (slowFrames < 90) return;
 		slowFrames = 0;
 		if (dpr > minDpr) {
-			dpr = Math.max(minDpr, dpr - 0.25);
-			renderer.setPixelRatio(dpr);
+			dprLimit = Math.max(minDpr, dpr - 0.25);
 			resize();
 		} else if (frameGap < 1000 / 30) {
 			frameGap = 1000 / 30;
 		}
-		averageGap = frameGap;
+		averageLag = 1;
 	}
 
 	function loop(now: number) {
 		frame = requestAnimationFrame(loop);
+		const scrollY = window.scrollY;
+		if (scrollY !== seenScroll || Math.abs(scrollY - smoothScroll) > 0.5) {
+			seenScroll = scrollY;
+			lastActivity = now;
+		}
+		// Touch screens ease to 30fps while the view is still.
+		const aim =
+			coarse && now - lastActivity > 600
+				? Math.max(frameGap, IDLE_GAP)
+				: frameGap;
 		const gap = now - lastDraw;
-		if (gap < frameGap - 1) return;
+		if (gap < aim - 1) return;
 		lastDraw = now;
 		const dt = Math.min(gap, 100) / 1000;
 		time += dt;
 		draw(dt);
-		adapt(gap);
+		adapt(gap, aim);
 	}
 
 	function start() {
@@ -1438,16 +1492,41 @@ export function createIcebergScene(
 		});
 	}
 
-	function resize() {
+	let bufferWidth = 0;
+	let bufferHeight = 0;
+	let bufferDpr = 0;
+
+	// Resizes the drawing buffer only when its size or density really changed.
+	// Touching it at all clears and reallocates it, which phones would
+	// otherwise do every time the address bar slides in or out.
+	function applySize() {
 		const width = canvas.clientWidth;
 		const height = canvas.clientHeight;
-		if (!width || !height) return;
+		if (!width || !height) return false;
+		dpr = Math.min(deviceDpr, dprLimit, budgetDpr(width, height));
+		if (width === bufferWidth && height === bufferHeight && dpr === bufferDpr) {
+			return false;
+		}
+		bufferWidth = width;
+		bufferHeight = height;
+		bufferDpr = dpr;
+		renderer.setPixelRatio(dpr);
 		renderer.setSize(width, height, false);
 		nodeMaterial.uniforms.uResolution.value.set(width * dpr, height * dpr);
 		nodeMaterial.uniforms.uSize.value = (coarse ? 64 : 76) * dpr;
+		return true;
+	}
+
+	// Particle size depends on the field of view, which buildKeys sets.
+	function updatePointScale() {
 		particleMaterial.uniforms.uPixel.value =
-			(height * dpr * 0.5) / Math.tan((camera.fov * Math.PI) / 360);
+			(bufferHeight * dpr * 0.5) / Math.tan((camera.fov * Math.PI) / 360);
+	}
+
+	function resize() {
+		if (!applySize()) return;
 		if (lastLayout) buildKeys(lastLayout);
+		updatePointScale();
 		requestDraw();
 	}
 
@@ -1486,8 +1565,9 @@ export function createIcebergScene(
 	return {
 		setLayout(layout) {
 			lastLayout = layout;
+			applySize();
 			buildKeys(layout);
-			resize();
+			updatePointScale();
 			if (reducedMotion) requestDraw();
 			else start();
 		},
