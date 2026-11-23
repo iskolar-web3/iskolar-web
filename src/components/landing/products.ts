@@ -35,7 +35,8 @@ export const products: Product[] = [
 		name: "Review",
 		logo: "/products/Review.webp",
 		stage: "Pass the entrance exam",
-		tagline: "Prepare for UPCAT, ACET, DCAT, and USTET with real mock exams.",
+		tagline:
+			"Prepare for college entrance exams and tech certifications with real mock exams.",
 		description:
 			"Timed and review modes, courses from trusted review centers, and certification prep for tech careers.",
 		audience: "Senior high and college students",
