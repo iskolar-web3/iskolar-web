@@ -1,17 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { lazy, Suspense } from "react";
 import { JsonLd } from "@/components/JsonLd";
-import AnimatedBackground from "@/components/landing/AnimatedBackground";
 import Navbar from "@/components/landing/Navbar";
-import { liveProducts } from "@/components/landing/products";
+import { products } from "@/components/landing/products";
+import ProductsExperience from "@/components/landing/products-page/ProductsExperience";
 import { ScrollToTop } from "@/components/landing/ScrollToTop";
 import { SEO } from "@/components/SEO";
 import { useSmoothScroll } from "@/hooks/useSmoothScroll";
 import { breadcrumbJsonLd } from "@/lib/seo";
 
-const ProductsDirectory = lazy(
-	() => import("@/components/landing/ProductsDirectory"),
-);
 const Footer = lazy(() =>
 	import("@/components/landing/sections/Footer").then((m) => ({
 		default: m.Footer,
@@ -24,13 +21,13 @@ export const Route = createFileRoute("/_landing/products")({
 
 const SITE = "https://www.iskolar.io";
 
-// Names come from products.ts, so the description follows what is live.
-const liveNames = new Intl.ListFormat("en", {
+// Names come from products.ts, so the description follows the product list.
+const productNames = new Intl.ListFormat("en", {
 	style: "long",
 	type: "conjunction",
-}).format(liveProducts.map((p) => p.name));
+}).format(products.map((p) => p.name));
 
-const description = `Explore ${liveNames}, the live iSkolar products that support Filipino students from senior high to their first job.`;
+const description = `Explore ${productNames}, the iSkolar products that support Filipino students from senior high to their first job.`;
 
 function ProductsPage() {
 	useSmoothScroll();
@@ -60,8 +57,8 @@ function ProductsPage() {
 					]),
 					mainEntity: {
 						"@type": "ItemList",
-						numberOfItems: liveProducts.length,
-						itemListElement: liveProducts.map((p, index) => ({
+						numberOfItems: products.length,
+						itemListElement: products.map((p, index) => ({
 							"@type": "ListItem",
 							position: index + 1,
 							item: {
@@ -70,7 +67,7 @@ function ProductsPage() {
 								description: `${p.tagline} ${p.description}`,
 								url: p.href?.startsWith("http")
 									? p.href
-									: `${SITE}${p.href ?? `/#${p.id}`}`,
+									: `${SITE}${p.href ?? `/products#${p.id}`}`,
 								applicationCategory: "EducationalApplication",
 								audience: { "@type": "Audience", audienceType: p.audience },
 								provider: {
@@ -84,11 +81,12 @@ function ProductsPage() {
 				}}
 			/>
 			<Navbar />
-			<AnimatedBackground />
 
-			<div className="pt-20">
-				<Suspense fallback={<div className="min-h-[50vh]" />}>
-					<ProductsDirectory />
+			<ProductsExperience />
+
+			{/* The footer rises over the deep water like a sheet. */}
+			<div className="relative z-10 -mt-10 rounded-t-[2.5rem] bg-background">
+				<Suspense fallback={<div className="min-h-[40vh]" />}>
 					<Footer />
 				</Suspense>
 			</div>

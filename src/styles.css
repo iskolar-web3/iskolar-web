@@ -443,11 +443,21 @@ code {
 	-webkit-mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
 }
 
+/* Products page: a short line sinking down a plumb line under "Scroll to dive" */
+@keyframes dive-cue {
+	from { transform: translateY(-100%); }
+	to { transform: translateY(200%); }
+}
+.dive-cue {
+	animation: dive-cue 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
 /* ---- Reduced motion: neutralize all decorative animation ---- */
 @media (prefers-reduced-motion: reduce) {
 	[style*="float-soothing"],
 	[style*="float-complex"],
 	[style*="soft-pulse"],
+	.dive-cue,
 	.marquee-track,
 	.hl-marker--animate,
 	.ruled-draw,
