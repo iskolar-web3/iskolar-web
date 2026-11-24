@@ -54,7 +54,13 @@ export function Ecosystem() {
 								aria-label={`Learn more about our ${group.label}`}
 								className="group flex h-full flex-col rounded-3xl border border-secondary/10 bg-card/80 p-2 backdrop-blur outline-none transition-colors hover:border-secondary/25 focus-visible:ring-2 focus-visible:ring-secondary/40"
 							>
-								<div className="flex min-h-44 flex-wrap items-center justify-center gap-x-8 gap-y-6 rounded-[1.25rem] bg-linear-to-br from-secondary/[0.06] to-transparent px-6 py-10">
+								<div
+									className={`rounded-[1.25rem] bg-linear-to-br from-secondary/[0.06] to-transparent px-6 py-8 lg:h-80 ${
+										group.category === "Community Partner"
+											? "grid grid-cols-3 place-items-center gap-x-4 gap-y-4"
+											: "flex flex-wrap items-center justify-center gap-x-8 gap-y-6"
+									}`}
+								>
 									{group.partners.map((partner) => (
 										<img
 											key={partner.name}
@@ -64,7 +70,7 @@ export function Ecosystem() {
 											style={{ filter: partner.filter }}
 											className={`object-contain transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none ${
 												group.category === "Community Partner"
-													? "max-h-16 max-w-28"
+													? "h-12 w-full max-w-20"
 													: "max-h-11 max-w-32"
 											}`}
 										/>
@@ -85,7 +91,7 @@ export function Ecosystem() {
 					{/* Global partners: full width card, not linked (they are not on the About page) */}
 					<MotionItem className="lg:col-span-3">
 						<div className="flex h-full flex-col rounded-3xl border border-secondary/10 bg-card/80 p-2 backdrop-blur lg:flex-row">
-							<ul className="flex flex-1 flex-wrap items-center justify-center gap-x-4 gap-y-6 rounded-[1.25rem] bg-linear-to-br from-secondary/[0.06] to-transparent px-4 py-10 sm:gap-x-12 sm:px-6">
+							<ul className="flex flex-1 flex-wrap items-center justify-center gap-x-4 gap-y-6 rounded-[1.25rem] bg-linear-to-br from-secondary/[0.06] to-transparent px-6 py-8 sm:gap-x-12 lg:min-h-40">
 								{ecosystemPartners.map((partner) => (
 									<li
 										key={partner.id}
