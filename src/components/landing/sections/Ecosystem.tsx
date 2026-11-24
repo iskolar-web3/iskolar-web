@@ -58,7 +58,7 @@ export function Ecosystem() {
 									className={`rounded-[1.25rem] bg-linear-to-br from-secondary/[0.06] to-transparent px-6 py-8 lg:h-80 ${
 										group.category === "Community Partner"
 											? "grid grid-cols-3 place-items-center gap-x-4 gap-y-4"
-											: "flex flex-wrap items-center justify-center gap-x-8 gap-y-6"
+											: "flex flex-col items-center justify-center gap-y-8"
 									}`}
 								>
 									{group.partners.map((partner) => (
@@ -71,7 +71,7 @@ export function Ecosystem() {
 											className={`object-contain transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none ${
 												group.category === "Community Partner"
 													? "h-12 w-full max-w-20"
-													: "max-h-11 max-w-32"
+													: "h-20 w-full max-w-72"
 											}`}
 										/>
 									))}
