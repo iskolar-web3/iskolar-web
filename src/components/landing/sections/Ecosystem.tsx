@@ -91,22 +91,36 @@ export function Ecosystem() {
 					{/* Global partners: full width card, not linked (they are not on the About page) */}
 					<MotionItem className="lg:col-span-3">
 						<div className="flex h-full flex-col rounded-3xl border border-secondary/10 bg-card/80 p-2 backdrop-blur lg:flex-row">
-							<ul className="flex flex-1 flex-wrap items-center justify-center gap-x-4 gap-y-6 rounded-[1.25rem] bg-linear-to-br from-secondary/[0.06] to-transparent px-6 py-8 sm:gap-x-12 lg:min-h-40">
+							<ul className="flex flex-1 flex-wrap items-center justify-center gap-x-4 gap-y-6 rounded-[1.25rem] bg-linear-to-br from-secondary/[0.06] to-transparent px-6 py-8 sm:gap-x-12 lg:min-h-40 lg:grid lg:grid-cols-3 lg:place-items-center lg:gap-x-8 lg:gap-y-8">
 								{ecosystemPartners.map((partner) => (
 									<li
 										key={partner.id}
 										title={partner.name}
 										className="flex items-center gap-2.5 text-secondary/80"
 									>
-										<img
-											src={partner.logo}
-											alt=""
-											aria-hidden
-											loading="lazy"
-											style={{ filter: BLUE_TINT }}
-											className="h-5 w-5 object-contain sm:h-7 sm:w-7"
-										/>
-										<span className="text-base sm:text-xl">{partner.name}</span>
+										{partner.wordmark ? (
+											<img
+												src={partner.logo}
+												alt={partner.name}
+												loading="lazy"
+												style={{ filter: BLUE_TINT }}
+												className="h-4 w-auto object-contain sm:h-5"
+											/>
+										) : (
+											<>
+												<img
+													src={partner.logo}
+													alt=""
+													aria-hidden
+													loading="lazy"
+													style={{ filter: BLUE_TINT }}
+													className="h-5 w-5 object-contain sm:h-7 sm:w-7"
+												/>
+												<span className="text-base sm:text-xl">
+													{partner.name}
+												</span>
+											</>
+										)}
 									</li>
 								))}
 							</ul>

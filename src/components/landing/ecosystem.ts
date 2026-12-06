@@ -7,6 +7,8 @@ export type EcosystemPartner = {
 	id: string;
 	name: string;
 	logo: string;
+	// Wordmark logos already spell the name, so render them alone, no label.
+	wordmark?: boolean;
 };
 
 export const ecosystemGroup = {
@@ -19,4 +21,12 @@ export const ecosystemPartners: EcosystemPartner[] = [
 	{ id: "claude", name: "Claude", logo: "/ecosystem/claude.svg" },
 	{ id: "notion", name: "Notion", logo: "/ecosystem/notion.svg" },
 	{ id: "linear", name: "Linear", logo: "/ecosystem/linear.svg" },
+	{ id: "sentry", name: "Sentry", logo: "/ecosystem/sentry-mark.png" },
+	{
+		id: "mixpanel",
+		name: "Mixpanel",
+		logo: "/ecosystem/mixpanel.png",
+		wordmark: true,
+	},
+	{ id: "granola", name: "Granola", logo: "/ecosystem/granola-mark.png" },
 ];
