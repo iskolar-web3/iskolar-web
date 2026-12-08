@@ -3,15 +3,6 @@ import type { JSX } from "react";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
-// Prompts shown one at a time beside the closed chat launcher.
-const TEASERS = [
-	"Have questions? Ask me!",
-	"Want to know about iSkolar?",
-	"Not sure which product fits you?",
-	"Are the products free? Ask me.",
-	"Pwede ka ring magtanong sa Filipino!",
-];
-
 // Let the page settle before the first bubble, so it never competes with the
 // first paint of the hero.
 const FIRST_SHOW_MS = 2500;
@@ -24,7 +15,16 @@ const PAUSE_MS = 3000;
 // closed: show a message, hide for a pause, show the next one. Closing it with
 // the X only skips to the pause. The loop is one timer that stops while the tab
 // is in the background, and showing or hiding is a CSS transition.
-export function ChatTeaser({ onOpen }: { onOpen: () => void }): JSX.Element {
+// Prompts shown one at a time beside the closed chat launcher. They come from
+// the CMS, per page, and must not be empty.
+export function ChatTeaser({
+	onOpen,
+	messages,
+}: {
+	onOpen: () => void;
+	messages: string[];
+}): JSX.Element {
+	const count = messages.length;
 	const [shown, setShown] = useState(false);
 	const [index, setIndex] = useState(0);
 	// Lets the X button reach the timer loop that lives inside the effect.
@@ -45,7 +45,7 @@ export function ChatTeaser({ onOpen }: { onOpen: () => void }): JSX.Element {
 				} else {
 					// Move to the next message as it fades in (not as it fades out,
 					// which would show the text changing while it disappears).
-					if (shownBefore) setIndex((i) => (i + 1) % TEASERS.length);
+					if (shownBefore) setIndex((i) => i + 1);
 					shownBefore = true;
 					isShown = true;
 					setShown(true);
@@ -96,7 +96,7 @@ export function ChatTeaser({ onOpen }: { onOpen: () => void }): JSX.Element {
 				{/* aria-hidden: changing text would be noisy for screen readers; the
 				    button's label already says what it does. */}
 				<span aria-hidden="true" className="block">
-					{TEASERS[index]}
+					{messages[index % count]}
 				</span>
 			</button>
 			<button

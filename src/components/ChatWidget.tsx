@@ -16,6 +16,7 @@ import {
 	type ChatTurn,
 	streamChat,
 } from "@/lib/chat/api";
+import type { CmsImage } from "@/lib/cms/schema";
 import { cn } from "@/lib/utils";
 
 interface ChatMessage {
@@ -52,7 +53,14 @@ function toHistory(messages: ChatMessage[]): ChatTurn[] {
 	return turns;
 }
 
-export function ChatWidget(): JSX.Element {
+export function ChatWidget({
+	avatar,
+	teasers,
+}: {
+	avatar: CmsImage;
+	/** Teaser bubbles for the current page. None hides the bubble. */
+	teasers: string[];
+}): JSX.Element {
 	const [open, setOpen] = useState(false);
 	const [input, setInput] = useState("");
 	const [messages, setMessages] = useState<ChatMessage[]>([
@@ -245,7 +253,9 @@ export function ChatWidget(): JSX.Element {
 						cornerWidgetVisible ? "bottom-24 md:bottom-22" : "bottom-2",
 					)}
 				>
-					<ChatTeaser onOpen={openChat} />
+					{teasers.length > 0 && (
+						<ChatTeaser onOpen={openChat} messages={teasers} />
+					)}
 					<button
 						type="button"
 						onClick={openChat}
@@ -257,7 +267,7 @@ export function ChatWidget(): JSX.Element {
 						<span aria-hidden="true" className="chat-launcher-shadow" />
 						<span className="chat-launcher-body">
 							<img
-								src="/chatbot.png"
+								src={avatar.src}
 								alt=""
 								width={80}
 								height={80}
@@ -340,7 +350,7 @@ export function ChatWidget(): JSX.Element {
 							</button>
 							<span className="chat-avatar grid size-9 shrink-0 place-items-center rounded-full bg-white">
 								<img
-									src="/chatbot.png"
+									src={avatar.src}
 									alt=""
 									className="size-7 object-contain"
 								/>

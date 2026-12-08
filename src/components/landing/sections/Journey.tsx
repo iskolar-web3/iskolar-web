@@ -11,14 +11,13 @@ import type Lenis from "lenis";
 import { ArrowUpRight, Users } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { MotionContainer } from "@/components/landing/MotionContainer";
-import { type Product, products } from "@/components/landing/products";
 import { SectionHeader } from "@/components/landing/SectionHeader";
 import { onLenisChange } from "@/hooks/useSmoothScroll";
+import { useSiteContent } from "@/lib/cms/queries";
+import type { Product } from "@/lib/cms/schema";
 
 // Gentle spring so scroll scrubbing feels smooth rather than mechanical.
 const SPRING = { stiffness: 140, damping: 30, mass: 0.4 };
-
-const LAST = products.length - 1;
 
 // Same graph paper as the page background, drawn small inside each plate.
 const BLUEPRINT = {
@@ -46,8 +45,8 @@ function ProductCard({ product }: { product: Product }) {
 			>
 				{product.image ? (
 					<img
-						src={product.image}
-						alt={`${product.name} preview`}
+						src={product.image.src}
+						alt={product.image.alt}
 						decoding="async"
 						className="absolute inset-0 h-full w-full object-cover object-top"
 					/>
@@ -76,7 +75,7 @@ function ProductCard({ product }: { product: Product }) {
 							/>
 							<span className="relative flex h-22 w-22 items-center justify-center rounded-full bg-card shadow-[0_18px_40px_-20px_rgba(58,82,166,0.6)] ring-1 ring-secondary/10 lg:h-28 lg:w-28">
 								<img
-									src={product.logo}
+									src={product.logo.src}
 									alt=""
 									aria-hidden
 									decoding="async"
@@ -101,17 +100,17 @@ function ProductCard({ product }: { product: Product }) {
 						<Users className="h-3.5 w-3.5" strokeWidth={1.75} />
 						{product.audience}
 					</span>
-					{product.href && (
+					{product.button.visible && (
 						<a
-							href={product.href}
-							{...(product.href.startsWith("http") && {
+							href={product.button.href}
+							{...(product.button.href.startsWith("http") && {
 								target: "_blank",
 								rel: "noopener noreferrer",
 							})}
 							aria-label={`Visit ${product.name}`}
 							className="group/link inline-flex items-center gap-1.5 rounded-full bg-secondary px-4 py-2 text-xs font-medium text-tertiary transition-colors hover:bg-secondary/90"
 						>
-							Visit
+							{product.button.label}
 							<ArrowUpRight
 								className="h-3.5 w-3.5 transition-transform group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5 motion-reduce:transition-none"
 								strokeWidth={1.75}
@@ -127,16 +126,19 @@ function ProductCard({ product }: { product: Product }) {
 function JourneySlide({
 	product,
 	index,
+	last,
 	progress,
 }: {
 	product: Product;
 	index: number;
+	/** Index of the final slide (at least 1, so a single product still works). */
+	last: number;
 	progress: MotionValue<number>;
 }) {
 	const reduce = useReducedMotion();
 	// Peaks at 1 while this slide is the one in focus, falls off on either side.
-	const at = index / LAST;
-	const span = 1 / LAST;
+	const at = index / last;
+	const span = 1 / last;
 	const focus = useTransform(progress, [at - span, at, at + span], [0, 1, 0], {
 		clamp: true,
 	});
@@ -179,6 +181,11 @@ function JourneySlide({
 }
 
 export function Journey() {
+	const content = useSiteContent();
+	const { products: section } = content.home;
+	const products = content.products.items;
+	// Stop numbers and the counter follow the product list.
+	const LAST = Math.max(1, products.length - 1);
 	const reduce = useReducedMotion();
 	const pinRef = useRef<HTMLDivElement>(null);
 	const viewportRef = useRef<HTMLDivElement>(null);
@@ -220,7 +227,10 @@ export function Journey() {
 
 	const activeRef = useRef(0);
 	useMotionValueEvent(progress, "change", (p) => {
-		const next = Math.min(LAST, Math.max(0, Math.round(p * LAST)));
+		const next = Math.min(
+			products.length - 1,
+			Math.max(0, Math.round(p * LAST)),
+		);
 		if (next === activeRef.current) return;
 		activeRef.current = next;
 		setActive(next);
@@ -242,10 +252,7 @@ export function Journey() {
 		<section id="products" className="relative pt-24 lg:pt-36">
 			<div className="relative z-30 mx-auto max-w-6xl px-4 sm:px-12 lg:px-0">
 				<MotionContainer className="mb-0 lg:mb-2" viewportMargin="-50px">
-					<SectionHeader
-						eyebrow="Our products"
-						title="One path, six products"
-					/>
+					<SectionHeader eyebrow={section.eyebrow} title={section.heading} />
 				</MotionContainer>
 			</div>
 
@@ -293,6 +300,7 @@ export function Journey() {
 											key={product.id}
 											product={product}
 											index={index}
+											last={LAST}
 											progress={progress}
 										/>
 									))}
@@ -301,7 +309,7 @@ export function Journey() {
 						</div>
 					</div>
 
-					{/* Progress dock: counter, bar, and a jump list of the six stops */}
+					{/* Progress dock: counter, bar, and a jump list of every stop */}
 					<div className="mx-auto mt-5 flex w-full max-w-6xl shrink-0 items-center gap-4 px-4 sm:mt-6 sm:px-12 lg:px-0">
 						<span className="shrink-0 font-medium tabular-nums text-secondary text-sm">
 							{String(active + 1).padStart(2, "0")}

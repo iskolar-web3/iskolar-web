@@ -1,34 +1,13 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Menu, X } from "lucide-react";
-import { useEffect, useState } from "react";
-import { liveProducts } from "@/components/landing/products";
-
-const homeSections = [
-	{ name: "Home", id: "home" },
-	{ name: "Products", id: "products" },
-	{ name: "Stories", id: "testimonials" },
-	{ name: "Ecosystem", id: "ecosystem" },
-	{ name: "Press", id: "in-the-news" },
-	{ name: "FAQs", id: "faqs" },
-];
-
-const aboutSections = [
-	{ name: "Company Overview", id: "company-overview" },
-	{ name: "Mission & Vision", id: "mission-vision" },
-	{ name: "Partnerships", id: "partnerships" },
-	{ name: "Our Team", id: "team" },
-];
-
-// Standalone pages under About, listed after the About page's own sections.
-const aboutPages = [{ name: "Socials", href: "/about/socials" }];
-
-// The full directory, listed before the individual products.
-const productPages = [{ name: "All Products", href: "/products" }];
+import { useEffect, useMemo, useState } from "react";
+import { hrefForPage, liveProducts } from "@/lib/cms/derive";
+import { useSiteContent } from "@/lib/cms/queries";
+import type { CmsContent } from "@/lib/cms/schema";
 
 type NavItem = { name: string; href: string; hint?: string };
-type NavLink = { name: string; href: string; dropdown: NavItem[] };
-type Page = "home" | "about" | "other";
+type NavLink = { name: string; href: string; dropdown?: NavItem[] };
 
 // A plain route (no hash) is a page of its own, so it gets a client-side Link.
 const isPageHref = (href: string) => href.startsWith("/") && !href.includes("#");
@@ -38,57 +17,41 @@ const dropdownItemClass =
 const mobileItemClass =
 	"flex items-center gap-2 py-1.5 text-sm text-secondary/75 hover:text-secondary/80";
 
-// Hash links stay on the current page; everything else is prefixed with its route.
-function buildLinks(page: Page): NavLink[] {
-	const home = page === "home" ? "#" : "/#";
-	const about = page === "about" ? "#" : "/about#";
-	return [
-		{
-			name: "Home",
-			href: "/",
-			dropdown: homeSections.map((s) => ({
-				name: s.name,
-				href: `${home}${s.id}`,
+// Links into the current page become hash links, so they scroll in place.
+function buildLinks(content: CmsContent, pathname: string): NavLink[] {
+	const live = liveProducts(content);
+	return content.site.header.links.map((link) => {
+		const dropdown: NavItem[] = [
+			...link.items.map((item) => ({
+				name: item.label,
+				href: hrefForPage(item.href, pathname),
+				hint: item.hint || undefined,
 			})),
-		},
-		{
-			name: "Products",
-			href: "/",
-			dropdown: [
-				...productPages,
-				...liveProducts.map((p) => ({
-					name: p.name,
-					hint: p.stage,
-					href: `${home}${p.id}`,
-				})),
-			],
-		},
-		{
-			name: "About",
-			href: "/about",
-			dropdown: [
-				...aboutSections.map((s) => ({
-					name: s.name,
-					href: `${about}${s.id}`,
-				})),
-				...aboutPages,
-			],
-		},
-	];
+			...(link.includeLiveProducts
+				? live.map((p) => ({
+						name: p.name,
+						hint: p.stage,
+						href: hrefForPage(`/#${p.id}`, pathname),
+					}))
+				: []),
+		];
+		return {
+			name: link.label,
+			href: link.href,
+			dropdown: dropdown.length > 0 ? dropdown : undefined,
+		};
+	});
 }
-
-const linksByPage: Record<Page, NavLink[]> = {
-	home: buildLinks("home"),
-	about: buildLinks("about"),
-	other: buildLinks("other"),
-};
 
 export default function Navbar() {
 	const location = useLocation();
 	const pathname = location.pathname.replace(/\/$/, "") || "/";
-	const page: Page =
-		pathname === "/about" ? "about" : pathname === "/" ? "home" : "other";
-	const navLinks = linksByPage[page];
+	const content = useSiteContent();
+	const navLinks = useMemo(
+		() => buildLinks(content, pathname),
+		[content, pathname],
+	);
+	const { logo, cta } = content.site.header;
 
 	const [isScrolled, setIsScrolled] = useState(false);
 	const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -147,8 +110,8 @@ export default function Navbar() {
 					<a href="/#home" className="flex items-center gap-2">
 						<div className="w-24 h-9 md:w-28 md:h-11 flex items-center justify-center">
 							<img
-								src={"/logo2.png"}
-								alt="Logo"
+								src={logo.src}
+								alt={logo.alt}
 								className="w-full h-full object-cover"
 							/>
 						</div>
@@ -258,12 +221,14 @@ export default function Navbar() {
 
 					{/* CTA Button */}
 					<div className="hidden lg:block">
-						<a
-							href="/login"
-							className="inline-flex items-center justify-center rounded-full bg-secondary px-5 py-2 text-sm font-medium text-tertiary transition-colors hover:bg-secondary/90"
-						>
-							Get Started
-						</a>
+						{cta.visible && (
+							<a
+								href={cta.href}
+								className="inline-flex items-center justify-center rounded-full bg-secondary px-5 py-2 text-sm font-medium text-tertiary transition-colors hover:bg-secondary/90"
+							>
+								{cta.label}
+							</a>
+						)}
 					</div>
 
 					{/* Mobile Menu Button */}
@@ -380,13 +345,15 @@ export default function Navbar() {
 									)}
 								</div>
 							))}
-							<a
-								href="/login"
-								onClick={(e) => handleNavClick(e, "/login")}
-								className="block w-full mt-4 px-6 py-2.5 text-sm font-medium bg-secondary hover:bg-secondary/90 text-tertiary rounded-full text-center transition-colors"
-							>
-								Get Started
-							</a>
+							{cta.visible && (
+								<a
+									href={cta.href}
+									onClick={(e) => handleNavClick(e, cta.href)}
+									className="block w-full mt-4 px-6 py-2.5 text-sm font-medium bg-secondary hover:bg-secondary/90 text-tertiary rounded-full text-center transition-colors"
+								>
+									{cta.label}
+								</a>
+							)}
 						</div>
 					</motion.div>
 				)}

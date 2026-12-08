@@ -4,8 +4,9 @@ import { JsonLd } from "@/components/JsonLd";
 import AnimatedBackground from "@/components/landing/AnimatedBackground";
 import Navbar from "@/components/landing/Navbar";
 import { ScrollToTop } from "@/components/landing/ScrollToTop";
-import { SEO } from "@/components/SEO";
+import { PageSEO } from "@/components/SEO";
 import { useSmoothScroll } from "@/hooks/useSmoothScroll";
+import { currentSiteContentQueryOptions, useSiteContent } from "@/lib/cms/queries";
 import { breadcrumbJsonLd } from "@/lib/seo";
 import { teamOrganizationJsonLd } from "@/lib/teamSeo";
 
@@ -27,14 +28,16 @@ const Footer = lazy(() =>
 	})),
 );
 
-const description =
-	"Learn about iSkolar's mission, vision, and the team building technology that supports Filipino students from senior high to their first job.";
-
 export const Route = createFileRoute("/_landing/about/")({
+	loader: ({ context }) =>
+		context.queryClient.ensureQueryData(currentSiteContentQueryOptions()),
 	component: About,
 });
 
 function About() {
+	const content = useSiteContent();
+	const { seo } = content.about;
+	const description = seo.description;
 	useSmoothScroll();
 
 	useEffect(() => {
@@ -56,7 +59,7 @@ function About() {
 
 	return (
 		<main className="cursor-academic relative isolate min-h-screen bg-background text-secondary">
-			<SEO title="About Us" description={description} canonicalPath="/about" />
+			<PageSEO seo={seo} canonicalPath="/about" />
 			<JsonLd
 				data={{
 					"@context": "https://schema.org",
@@ -73,7 +76,7 @@ function About() {
 						{ name: "Home", path: "/" },
 						{ name: "About", path: "/about" },
 					]),
-					mainEntity: teamOrganizationJsonLd(),
+					mainEntity: teamOrganizationJsonLd(content),
 				}}
 			/>
 			<Navbar />

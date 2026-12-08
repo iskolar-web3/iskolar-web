@@ -5,9 +5,13 @@ import {
 	MotionContainer,
 	MotionItem,
 } from "@/components/landing/MotionContainer"
-import { partners } from "@/components/landing/partners"
+import { aboutPartners, logoFilter } from "@/lib/cms/derive"
+import { useSiteContent } from "@/lib/cms/queries"
 
 export function Partnerships() {
+	const content = useSiteContent()
+	const section = content.about.partners
+	const partners = aboutPartners(content)
 	const reduce = useReducedMotion()
 	const lift = reduce ? {} : cardHoverLift
 
@@ -19,17 +23,16 @@ export function Partnerships() {
 			<MotionContainer className="relative z-26 px-4 sm:px-12 lg:px-26">
 				<MotionItem className="text-center mb-16 lg:mb-20">
 					<h2 className="text-4xl md:text-5xl text-secondary text-balance">
-						iSkolar Partner Ecosystem
+						{section.heading}
 					</h2>
 					<p className="text-base sm:text-lg text-secondary/70 max-w-2xl mx-auto mt-4 text-pretty">
-						Strategic incubation partners that back how we build, and
-						communities that help us reach the students who need it.
+						{section.intro}
 					</p>
 				</MotionItem>
 
 				<div className="divide-y divide-secondary/10">
-					{partners.map((partner) => (
-						<MotionItem key={partner.name}>
+					{partners.map(({ partner, tier }) => (
+						<MotionItem key={partner.id}>
 							<div className="grid grid-cols-1 items-start gap-8 py-12 lg:grid-cols-12 lg:gap-10 lg:py-16">
 								{/* Name + category */}
 								<div className="lg:col-span-3">
@@ -37,7 +40,7 @@ export function Partnerships() {
 										{partner.name}
 									</h3>
 									<p className="mt-1 text-sm italic text-secondary/55">
-										{partner.category}
+										{tier.name}
 									</p>
 								</div>
 
@@ -54,12 +57,12 @@ export function Partnerships() {
 										className="ruled-paper flex aspect-16/10 cursor-pointer items-center justify-center rounded-2xl bg-background border border-secondary/15 p-8 shadow-[0_18px_45px_-30px_rgba(58,82,166,0.55)]"
 									>
 										<img
-											src={partner.logo}
-											alt={partner.name}
+											src={partner.logo.src}
+											alt={partner.logo.alt}
 											loading="lazy"
-											style={{ filter: partner.filter }}
+											style={{ filter: logoFilter(partner) }}
 											className={`object-contain ${
-												partner.category === "Community Partner"
+												tier.style === "grid"
 													? "max-h-32 max-w-[280px]"
 													: "max-h-24 max-w-[220px]"
 											}`}

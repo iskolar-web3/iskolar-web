@@ -10,19 +10,28 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import type { Plugin } from "vite";
+import { groupLabel, listedMembers, productOf } from "../src/lib/cms/derive";
 import {
-	groupLabel,
-	productOf,
+	CMS_DOCUMENT_KEYS,
+	type CmsContent,
+	type CmsDocumentKey,
+	cmsDocumentSchemas,
 	type TeamMember,
-	teamMembers,
-} from "../src/components/landing/team";
-import { SITE_URL } from "../src/lib/jsonLd";
+} from "../src/lib/cms/schema";
+import { CMS_SEED } from "../src/lib/cms/seed";
+import { stripHidden } from "../src/lib/cms/validate";
 import {
+	absoluteUrl,
 	memberDescription,
+	memberImage,
 	memberTitle,
 	memberUrl,
 	profilePageJsonLd,
 } from "../src/lib/teamSeo";
+
+type ProfileContent = Pick<CmsContent, "team" | "products" | "teamProfile">;
+
+const CONTENT_TIMEOUT_MS = 8000;
 
 const escapeHtml = (value: string) =>
 	value
@@ -44,12 +53,17 @@ function setMeta(html: string, attr: "name" | "property", key: string, content: 
 		: html.replace("</head>", () => `    ${tag}\n  </head>`);
 }
 
-export function renderProfileHtml(shell: string, member: TeamMember) {
-	const title = memberTitle(member);
-	const description = memberDescription(member);
+export function renderProfileHtml(
+	shell: string,
+	content: ProfileContent,
+	member: TeamMember,
+) {
+	const title = memberTitle(content, member);
+	const description = memberDescription(content, member);
 	const url = memberUrl(member);
-	const image = member.image ? `${SITE_URL}${member.image}` : undefined;
-	const product = productOf(member);
+	const image = memberImage(content, member);
+	const product = productOf(content, member);
+	const backHref = content.teamProfile.backLinkHref;
 
 	let html = shell.replace(
 		/<title>[^<]*<\/title>/,
@@ -66,17 +80,17 @@ export function renderProfileHtml(shell: string, member: TeamMember) {
 	html = setMeta(html, "name", "twitter:title", title);
 	html = setMeta(html, "name", "twitter:description", description);
 	if (image) {
-		const alt = `${member.name}, ${member.role} at iSkolar`;
-		html = setMeta(html, "property", "og:image", image);
-		html = setMeta(html, "property", "og:image:secure_url", image);
-		html = setMeta(html, "property", "og:image:alt", alt);
-		html = setMeta(html, "name", "twitter:image", image);
-		html = setMeta(html, "name", "twitter:image:alt", alt);
+		const src = absoluteUrl(image.src);
+		html = setMeta(html, "property", "og:image", src);
+		html = setMeta(html, "property", "og:image:secure_url", src);
+		html = setMeta(html, "property", "og:image:alt", image.alt);
+		html = setMeta(html, "name", "twitter:image", src);
+		html = setMeta(html, "name", "twitter:image:alt", image.alt);
 	}
 
 	const head = [
 		`<link rel="canonical" href="${url}" data-rh="true" />`,
-		`<script type="application/ld+json" data-rh="true">${safeJson(profilePageJsonLd(member))}</script>`,
+		`<script type="application/ld+json" data-rh="true">${safeJson(profilePageJsonLd(content, member))}</script>`,
 	].join("\n    ");
 	html = html.replace("</head>", () => `    ${head}\n  </head>`);
 
@@ -85,35 +99,100 @@ export function renderProfileHtml(shell: string, member: TeamMember) {
 		`<h1>${escapeHtml(member.name)}</h1>`,
 		`<p>${escapeHtml(member.role)} at iSkolar</p>`,
 		`<p>${escapeHtml(description)}</p>`,
-		product ? `<p>${escapeHtml(groupLabel(member))}</p>` : "",
+		product ? `<p>${escapeHtml(groupLabel(content, member))}</p>` : "",
 		member.linkedin
 			? `<p><a href="${escapeHtml(member.linkedin)}">${escapeHtml(member.name)} on LinkedIn</a></p>`
 			: "",
-		`<p><a href="/about#team">Meet the whole iSkolar team</a></p>`,
+		`<p><a href="${escapeHtml(backHref)}">Meet the whole iSkolar team</a></p>`,
 	]
 		.filter(Boolean)
 		.join("");
 	return html.replace("<body>", () => `<body>\n    <noscript>${summary}</noscript>`);
 }
 
+/**
+ * Published website content from the API, so profiles added in the CMS get a
+ * page at build time. Any document that cannot be fetched or no longer matches
+ * the content model falls back to the built in copy.
+ */
+export async function loadProfileContent(
+	backendUrl: string | undefined,
+): Promise<{ content: CmsContent; source: "api" | "fallback" }> {
+	const fallback = stripHidden(CMS_SEED);
+	if (!backendUrl) return { content: fallback, source: "fallback" };
+	try {
+		const base = backendUrl.replace(/\/+$/, "");
+		const response = await fetch(`${base}/cms/content`, {
+			signal: AbortSignal.timeout(CONTENT_TIMEOUT_MS),
+		});
+		if (!response.ok) throw new Error(`HTTP ${response.status}`);
+		const body = (await response.json()) as {
+			data?: Partial<Record<CmsDocumentKey, unknown>>;
+		};
+		const content = { ...fallback } as Record<CmsDocumentKey, unknown>;
+		for (const key of CMS_DOCUMENT_KEYS) {
+			const parsed = cmsDocumentSchemas[key].safeParse(body.data?.[key]);
+			if (parsed.success) content[key] = parsed.data;
+		}
+		return { content: content as CmsContent, source: "api" };
+	} catch {
+		return { content: fallback, source: "fallback" };
+	}
+}
+
+/** The sitemap with its team profile entries replaced by the current members. */
+export function renderSitemap(sitemap: string, members: TeamMember[]) {
+	const entries = members
+		.map((member) =>
+			[
+				"  <url>",
+				`    <loc>${escapeHtml(memberUrl(member))}</loc>`,
+				"    <changefreq>monthly</changefreq>",
+				"    <priority>0.5</priority>",
+				"  </url>",
+			].join("\n"),
+		)
+		.join("\n");
+	const withoutTeam = sitemap.replace(
+		/[ \t]*<url>\s*<loc>[^<]*\/about\/team\/[^<]*<\/loc>[\s\S]*?<\/url>\r?\n?/g,
+		"",
+	);
+	return withoutTeam.replace("</urlset>", () =>
+		entries ? `${entries}\n</urlset>` : "</urlset>",
+	);
+}
+
 export function prerenderTeamProfiles(): Plugin {
 	let outDir = "";
+	let backendUrl: string | undefined;
 	return {
 		name: "prerender-team-profiles",
 		apply: "build",
 		configResolved(config) {
 			outDir = resolve(config.root, config.build.outDir);
+			backendUrl = process.env.VITE_BACKEND_URL ?? config.env.VITE_BACKEND_URL;
 		},
 		async closeBundle() {
+			const { content, source } = await loadProfileContent(backendUrl);
+			if (source === "fallback") {
+				console.warn(
+					"Could not load website content from the API; team profiles use the built in copy.",
+				);
+			}
+			const members = listedMembers(content);
 			const shell = await readFile(resolve(outDir, "index.html"), "utf-8");
-			for (const member of teamMembers) {
+			for (const member of members) {
 				const dir = resolve(outDir, "about", "team", member.slug);
 				await mkdir(dir, { recursive: true });
 				await writeFile(
 					resolve(dir, "index.html"),
-					renderProfileHtml(shell, member),
+					renderProfileHtml(shell, content, member),
 				);
 			}
+
+			const sitemapPath = resolve(outDir, "sitemap.xml");
+			const sitemap = await readFile(sitemapPath, "utf-8").catch(() => null);
+			if (sitemap) await writeFile(sitemapPath, renderSitemap(sitemap, members));
 		},
 	};
 }

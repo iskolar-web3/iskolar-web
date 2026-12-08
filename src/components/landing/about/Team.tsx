@@ -4,12 +4,9 @@ import {
 	MotionContainer,
 	MotionItem,
 } from "@/components/landing/MotionContainer";
-import {
-	coreTeam,
-	founders,
-	productTeams,
-	type TeamMember,
-} from "@/components/landing/team";
+import { teamSections, urlLabel } from "@/lib/cms/derive";
+import { useSiteContent } from "@/lib/cms/queries";
+import type { TeamMember } from "@/lib/cms/schema";
 
 // Flex cells that keep the 1 / 2 / 4 column rhythm but let an incomplete
 // final row (e.g. 3 cards under a 4-up layout) center instead of left-align,
@@ -27,7 +24,7 @@ const productCellClass =
 // (generic avatar, no LinkedIn) until the member's details are available.
 // The whole card opens the member's profile page: the name link stretches over
 // the card, and the LinkedIn link sits above it.
-const Card = ({ slug, image, name, role, linkedin }: TeamMember) => (
+const Card = ({ slug, photo: image, name, role, linkedin }: TeamMember) => (
 	<div
 		className={`
     relative bg-background backdrop-blur-sm border border-secondary/10 shadow-lg rounded-xl
@@ -38,8 +35,8 @@ const Card = ({ slug, image, name, role, linkedin }: TeamMember) => (
 	>
 		{image ? (
 			<img
-				src={image}
-				alt={`${name}, ${role} at iSkolar`}
+				src={image.src}
+				alt={image.alt}
 				loading="lazy"
 				decoding="async"
 				className="w-28 h-28 shrink-0 rounded-full mb-4 overflow-hidden object-cover border-2 border-secondary/20 group-hover:border-secondary/50 transition-colors"
@@ -79,6 +76,9 @@ const Card = ({ slug, image, name, role, linkedin }: TeamMember) => (
 );
 
 export default function TeamSection() {
+	const content = useSiteContent();
+	const section = content.about.team;
+	const { people, products: productTeams } = teamSections(content);
 	return (
 		<section
 			id="team"
@@ -87,61 +87,50 @@ export default function TeamSection() {
 			<MotionContainer>
 				<div className="px-4 sm:px-12 lg:px-26 max-w-8xl mx-auto relative z-26">
 					<h2 className="text-4xl md:text-5xl mb-4 text-center text-secondary">
-						Meet Our Team
+						{section.heading}
 					</h2>
 					<p className="text-center text-secondary/80 mb-16 max-w-2xl mx-auto text-lg">
-						The dreamers and builders behind iSkolar.
+						{section.intro}
 					</p>
 
 					<div className="flex flex-col items-center gap-16">
-						{/* Founders */}
-						<div className="w-full">
-							<h3 className="text-3xl text-center text-secondary mb-7">
-								Founders
-							</h3>
-							<div className="flex flex-wrap justify-center gap-8 w-full max-w-5xl mx-auto">
-								{founders.map((member) => (
-									<MotionItem key={member.slug} className={cellClass}>
-										<Card {...member} />
-									</MotionItem>
-								))}
-							</div>
-						</div>
-
-						{/* Core Team */}
-						<div className="flex flex-col items-center gap-20">
-							<div className="w-full">
+						{/* People groups: Founders, Core Team, ... */}
+						{people.map(({ group, members }) => (
+							<div key={group.id} className="w-full">
 								<h3 className="text-3xl text-center text-secondary mb-7">
-									Core Team
+									{group.title}
 								</h3>
 								<div className="flex flex-wrap justify-center gap-8 w-full max-w-5xl mx-auto">
-									{coreTeam.map((member) => (
-										<MotionItem key={member.slug} className={cellClass}>
+									{members.map((member) => (
+										<MotionItem key={member.id} className={cellClass}>
 											<Card {...member} />
 										</MotionItem>
 									))}
 								</div>
 							</div>
-						</div>
+						))}
 
 						{/* Product Teams */}
+						{productTeams.length > 0 && (
 						<div className="w-full flex flex-col items-center gap-12">
 							<div className="text-center">
-								<h3 className="text-3xl text-secondary mb-3">Product Teams</h3>
+								<h3 className="text-3xl text-secondary mb-3">
+									{section.productTeamsHeading}
+								</h3>
 								<p className="text-secondary/80 max-w-2xl mx-auto">
-									The people building each iSkolar product.
+									{section.productTeamsIntro}
 								</p>
 							</div>
 
-							{productTeams.map(({ product, site, members }) => (
+							{productTeams.map(({ group, product, members }) => (
 								<div
-									key={product.id}
+									key={group.id}
 									className="w-full max-w-6xl mx-auto grid gap-8 xl:grid-cols-[14rem_1fr] xl:items-center"
 								>
 									<div className="flex flex-col items-center gap-3 text-center">
 										<span className="flex h-20 w-20 items-center justify-center rounded-full bg-card shadow-[0_18px_40px_-20px_rgba(58,82,166,0.6)] ring-1 ring-secondary/10">
 											<img
-												src={product.logo}
+												src={product?.logo.src}
 												alt=""
 												aria-hidden
 												decoding="async"
@@ -149,22 +138,24 @@ export default function TeamSection() {
 											/>
 										</span>
 										<h4 className="text-2xl text-secondary">
-											{product.name} Team
+											{group.title}
 										</h4>
-										<a
-											href={`https://${site}`}
-											target="_blank"
-											rel="noopener noreferrer"
-											aria-label={`Visit ${product.name} at ${site}`}
-											className="text-sm text-secondary/80 underline underline-offset-4 transition-colors hover:text-secondary"
-										>
-											{site}
-										</a>
+										{group.url && (
+											<a
+												href={group.url}
+												target="_blank"
+												rel="noopener noreferrer"
+												aria-label={`Visit ${product?.name} at ${urlLabel(group.url)}`}
+												className="text-sm text-secondary/80 underline underline-offset-4 transition-colors hover:text-secondary"
+											>
+												{urlLabel(group.url)}
+											</a>
+										)}
 									</div>
 									<div className="flex flex-wrap justify-center gap-8 w-full xl:grid xl:grid-cols-3">
 										{members.map((member) => (
 											<MotionItem
-												key={member.slug}
+												key={member.id}
 												className={productCellClass}
 											>
 												<Card {...member} />
@@ -174,6 +165,7 @@ export default function TeamSection() {
 								</div>
 							))}
 						</div>
+						)}
 					</div>
 				</div>
 			</MotionContainer>

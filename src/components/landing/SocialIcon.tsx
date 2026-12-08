@@ -1,6 +1,7 @@
 import { Facebook, Instagram, Linkedin } from "lucide-react";
 import type { ComponentType } from "react";
-import type { SocialId } from "@/components/landing/socials";
+import { SiDiscord, SiGithub, SiTiktok, SiYoutube } from "react-icons/si";
+import type { SocialIcon } from "@/lib/cms/schema";
 
 type IconProps = {
 	className?: string;
@@ -72,14 +73,28 @@ function SubstackIcon({ className }: IconProps) {
 	);
 }
 
+// Filled brand marks from Simple Icons, matching the solid X and Threads glyphs.
+const YoutubeIcon = ({ className }: IconProps) => (
+	<SiYoutube className={className} aria-hidden="true" />
+);
+const TiktokIcon = ({ className }: IconProps) => (
+	<SiTiktok className={className} aria-hidden="true" />
+);
+const GithubIcon = ({ className }: IconProps) => (
+	<SiGithub className={className} aria-hidden="true" />
+);
+const DiscordIcon = ({ className }: IconProps) => (
+	<SiDiscord className={className} aria-hidden="true" />
+);
+
 // lucide draws these two as thin outlines, but both shapes are closed paths, so
 // they can be filled to match the solid X, Threads and Substack marks.
-export const solidSocialIds: ReadonlySet<SocialId> = new Set([
+export const solidSocialIds: ReadonlySet<SocialIcon> = new Set([
 	"facebook",
 	"linkedin",
 ]);
 
-export const socialIcons: Record<SocialId, ComponentType<IconProps>> = {
+export const socialIcons: Record<SocialIcon, ComponentType<IconProps>> = {
 	facebook: Facebook,
 	community: UsersThreeIcon,
 	instagram: Instagram,
@@ -87,4 +102,8 @@ export const socialIcons: Record<SocialId, ComponentType<IconProps>> = {
 	x: XIcon,
 	threads: ThreadsIcon,
 	substack: SubstackIcon,
+	youtube: YoutubeIcon,
+	tiktok: TiktokIcon,
+	github: GithubIcon,
+	discord: DiscordIcon,
 };

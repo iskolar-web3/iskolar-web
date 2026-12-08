@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { SEO } from "@/components/SEO";
-import { SITE_DESCRIPTION } from "@/lib/jsonLd";
+import { PageSEO } from "@/components/SEO";
+import { currentSiteContentQueryOptions, useSiteContent } from "@/lib/cms/queries";
 import { useSmoothScroll } from "@/hooks/useSmoothScroll";
 import Navbar from "@/components/landing/Navbar";
 import AnimatedBackground from "@/components/landing/AnimatedBackground";
@@ -43,10 +43,14 @@ const Footer = lazy(() =>
 );
 
 export const Route = createFileRoute("/")({
+	// Content first, so the page never paints old copy and then swaps it.
+	loader: ({ context }) =>
+		context.queryClient.ensureQueryData(currentSiteContentQueryOptions()),
 	component: App,
 });
 
 function App() {
+	const { seo } = useSiteContent().home;
 	useSmoothScroll();
 	const [introDone, setIntroDone] = useState(false);
 	const handleIntroDone = useCallback(() => setIntroDone(true), []);
@@ -70,10 +74,7 @@ function App() {
 
 	return (
 		<main className="cursor-academic relative isolate min-h-screen bg-background">
-			<SEO
-				canonicalPath="/"
-				description={SITE_DESCRIPTION}
-			/>
+			<PageSEO seo={seo} canonicalPath="/" />
 			<Navbar />
 			<AnimatedBackground />
 			<IntroSplash onDone={handleIntroDone} />

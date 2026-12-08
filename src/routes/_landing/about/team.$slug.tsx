@@ -4,12 +4,14 @@ import { JsonLd } from "@/components/JsonLd";
 import AnimatedBackground from "@/components/landing/AnimatedBackground";
 import Navbar from "@/components/landing/Navbar";
 import { ScrollToTop } from "@/components/landing/ScrollToTop";
-import { findMember, memberPath } from "@/components/landing/team";
 import { NotFoundPage } from "@/components/NotFound";
 import { SEO } from "@/components/SEO";
 import { useSmoothScroll } from "@/hooks/useSmoothScroll";
+import { findMember, listedMembers, memberPath } from "@/lib/cms/derive";
+import { currentSiteContentQueryOptions, useSiteContent } from "@/lib/cms/queries";
 import {
 	memberDescription,
+	memberImage,
 	memberTitle,
 	profilePageJsonLd,
 } from "@/lib/teamSeo";
@@ -24,10 +26,15 @@ const Footer = lazy(() =>
 );
 
 export const Route = createFileRoute("/_landing/about/team/$slug")({
-	loader: ({ params }) => {
-		const member = findMember(params.slug);
-		if (!member) throw notFound();
-		return member;
+	// Every member in the CMS has a page here, including ones added after the
+	// last build. Members of a hidden group have no page.
+	loader: async ({ context, params }) => {
+		const { content } = await context.queryClient.ensureQueryData(
+			currentSiteContentQueryOptions(),
+		);
+		const member = findMember(content, params.slug);
+		if (!member || !listedMembers(content).includes(member)) throw notFound();
+		return member.slug;
 	},
 	component: TeamMemberPage,
 	// An unknown slug still answers 200 on the static host, so keep it out of the index.
@@ -40,20 +47,26 @@ export const Route = createFileRoute("/_landing/about/team/$slug")({
 });
 
 function TeamMemberPage() {
-	const member = Route.useLoaderData();
+	const slug = Route.useLoaderData();
+	const content = useSiteContent();
 	useSmoothScroll();
+	// Read from the live content so preview edits show without a reload.
+	const member = findMember(content, slug);
+	if (!member) return <NotFoundPage />;
+	const image = memberImage(content, member);
 
 	return (
 		<main className="cursor-academic relative isolate min-h-screen bg-background text-secondary">
 			<SEO
-				title={memberTitle(member)}
+				title={memberTitle(content, member)}
 				absoluteTitle
-				description={memberDescription(member)}
+				description={memberDescription(content, member)}
 				canonicalPath={memberPath(member)}
-				image={member.image}
+				image={image.src}
+				imageAlt={image.alt}
 				ogType="profile"
 			/>
-			<JsonLd data={profilePageJsonLd(member)} />
+			<JsonLd data={profilePageJsonLd(content, member)} />
 			<Navbar />
 			<AnimatedBackground />
 

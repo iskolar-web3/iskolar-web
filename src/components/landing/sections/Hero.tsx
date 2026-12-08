@@ -7,122 +7,9 @@ import {
 } from "framer-motion";
 import { ArrowDown, ArrowRight, type LucideIcon } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { ecosystemPartners } from "@/components/landing/ecosystem";
-import { BLUE_DUOTONE, BLUE_TINT } from "@/components/landing/partners";
 import { SchoolSeals } from "@/components/landing/SchoolSeals";
-
-type TrustLogo = {
-	src: string;
-	alt: string;
-	size: string;
-	filter: string;
-	// Icon-only marks show the partner name beside them, like the Ecosystem card.
-	label?: string;
-};
-
-const partnerLogos: TrustLogo[] = [
-	{
-		src: "/partnerships/byc-ventures.png",
-		alt: "BYC Ventures",
-		size: "h-11",
-		filter: BLUE_TINT,
-	},
-	{
-		src: "/partnerships/qbo-innovation.png",
-		alt: "QBO Innovation",
-		size: "h-13",
-		filter: BLUE_DUOTONE,
-	},
-	{
-		src: "/partnerships/tutorials-dojo.png",
-		alt: "Tutorials Dojo",
-		size: "h-11",
-		filter: BLUE_TINT,
-	},
-	{
-		src: "/partnerships/jia-whitecloak.png",
-		alt: "Jia Talent Vault",
-		size: "h-8",
-		filter: BLUE_TINT,
-	},
-	{
-		src: "/partnerships/cryptita-plays.webp",
-		alt: "Cryptita Plays",
-		size: "h-20",
-		filter: BLUE_TINT,
-	},
-	{
-		src: "/partnerships/stellarph.webp",
-		alt: "StellarPH",
-		size: "h-7",
-		filter: BLUE_TINT,
-	},
-	{
-		src: "/partnerships/startup-machine.webp",
-		alt: "Startup Machine",
-		size: "h-18",
-		filter: BLUE_TINT,
-	},
-	{
-		src: "/partnerships/pdyn-technologies.webp",
-		alt: "PDYN Technologies",
-		size: "h-16",
-		filter: BLUE_TINT,
-	},
-	{
-		src: "/partnerships/tech-kubo.webp",
-		alt: "Tech Kubo",
-		size: "h-20",
-		filter: BLUE_DUOTONE,
-	},
-	{
-		src: "/partnerships/aws-learning-club-heron.webp",
-		alt: "AWS Learning Club Heron",
-		size: "h-20",
-		filter: BLUE_DUOTONE,
-	},
-	{
-		src: "/partnerships/aws-up-mindanao.webp",
-		alt: "AWS Student Builder Group UP Mindanao",
-		size: "h-16",
-		filter: BLUE_DUOTONE,
-	},
-	{
-		src: "/partnerships/aws-sbg-tempest.webp",
-		alt: "AWS Student Builder Group Tempest",
-		size: "h-16",
-		filter: BLUE_DUOTONE,
-	},
-	{
-		src: "/partnerships/aws-user-group-enovators.webp",
-		alt: "AWS User Group e:Novators",
-		size: "h-16",
-		filter: BLUE_DUOTONE,
-	},
-	{
-		src: "/partnerships/seekers-guild-mark.png",
-		alt: "Seekers Guild",
-		size: "h-18",
-		filter: BLUE_TINT,
-	},
-	{
-		src: "/partnerships/workflow-ph-mark.png",
-		alt: "WorkFlow PH",
-		size: "h-6",
-		filter: BLUE_TINT,
-	},
-];
-
-// Global ecosystem partners ride the same marquee after the local partners.
-const globalLogos: TrustLogo[] = ecosystemPartners.map((partner) => ({
-	src: partner.logo,
-	alt: partner.name,
-	size: partner.wordmark ? "h-6" : "h-8",
-	filter: BLUE_TINT,
-	label: partner.wordmark ? undefined : partner.name,
-}));
-
-const trustLogos: TrustLogo[] = [...partnerLogos, ...globalLogos];
+import { type TrustLogo, trustLogos } from "@/lib/cms/derive";
+import { useSiteContent } from "@/lib/cms/queries";
 
 function TrustLogoItem({
 	logo,
@@ -138,8 +25,8 @@ function TrustLogoItem({
 			src={logo.src}
 			alt={logo.label || decorative ? "" : logo.alt}
 			decoding="async"
-			className={`${logo.size} w-auto object-contain ${className}`}
-			style={{ filter: logo.filter }}
+			className={`w-auto object-contain ${className}`}
+			style={{ filter: logo.filter, height: `${logo.height}rem` }}
 		/>
 	);
 	if (!logo.label) return img;
@@ -219,6 +106,9 @@ function CtaLink({
 }
 
 export function Hero({ ready = true }: { ready?: boolean }) {
+	const content = useSiteContent();
+	const { hero, schools, trustedBy } = content.home;
+	const logos = trustLogos(content);
 	const sectionRef = useRef<HTMLElement>(null);
 	const marqueeRef = useRef<HTMLDivElement>(null);
 
@@ -268,18 +158,19 @@ export function Hero({ ready = true }: { ready?: boolean }) {
 						variants={rise}
 						className="text-[calc(10cqw_+_2px)] lg:text-[clamp(3.5rem,7.45cqw,5.5rem)] text-secondary leading-[1.08] tracking-[-0.065em] lg:tracking-[-0.035em] whitespace-nowrap"
 					>
-						Empowering Students
-						<span className="block text-secondary/45">
-							from Education to Career.
-						</span>
+						{hero.headline}
+						{hero.headlineSecondLine && (
+							<span className="block text-secondary/45">
+								{hero.headlineSecondLine}
+							</span>
+						)}
 					</motion.h1>
 
 					<motion.p
 						variants={rise}
 						className="mx-auto mt-6 max-w-xl text-base sm:text-lg lg:text-xl lg:max-w-2xl text-secondary/70 leading-relaxed text-pretty lg:mx-0"
 					>
-						iSkolar helps Filipino students choose a course, get funded, build
-						real work, and prove what they earned.
+						{hero.subheadline}
 					</motion.p>
 				</div>
 
@@ -288,20 +179,24 @@ export function Hero({ ready = true }: { ready?: boolean }) {
 					variants={rise}
 					className="flex flex-row items-center justify-center gap-3 lg:flex-col lg:items-stretch"
 				>
-					<CtaLink
-						href="#products"
-						label="Explore the path"
-						icon={ArrowDown}
-						direction="down"
-						variant="primary"
-					/>
-					<CtaLink
-						href="/login"
-						label="Get Started"
-						icon={ArrowRight}
-						direction="right"
-						variant="secondary"
-					/>
+					{hero.primaryButton.visible && (
+						<CtaLink
+							href={hero.primaryButton.href}
+							label={hero.primaryButton.label}
+							icon={ArrowDown}
+							direction="down"
+							variant="primary"
+						/>
+					)}
+					{hero.secondaryButton.visible && (
+						<CtaLink
+							href={hero.secondaryButton.href}
+							label={hero.secondaryButton.label}
+							icon={ArrowRight}
+							direction="right"
+							variant="secondary"
+						/>
+					)}
 				</motion.div>
 			</motion.div>
 
@@ -315,7 +210,7 @@ export function Hero({ ready = true }: { ready?: boolean }) {
 					visible: { opacity: 1, transition: { delay: 0.6, duration: 0.8 } },
 				}}
 			>
-				<SchoolSeals />
+				<SchoolSeals heading={schools.heading} schools={schools.items} />
 			</motion.div>
 
 			{/* Trusted by: slow marquee, static row for reduced motion */}
@@ -329,12 +224,12 @@ export function Hero({ ready = true }: { ready?: boolean }) {
 				}}
 			>
 				<p className="mb-4 text-center text-[11px] font-medium uppercase tracking-[0.2em] text-secondary/45">
-					Trusted by
+					{trustedBy.heading}
 				</p>
 				{reduce ? (
 					<div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-6">
-						{trustLogos.map((logo) => (
-							<TrustLogoItem key={logo.src} logo={logo} />
+						{logos.map((logo) => (
+							<TrustLogoItem key={logo.id} logo={logo} />
 						))}
 					</div>
 				) : (
@@ -346,9 +241,9 @@ export function Hero({ ready = true }: { ready?: boolean }) {
 									aria-hidden={copy === 1}
 									className="flex shrink-0 items-center gap-14 pr-14"
 								>
-									{trustLogos.map((logo) => (
+									{logos.map((logo) => (
 										<TrustLogoItem
-											key={logo.src}
+											key={logo.id}
 											logo={logo}
 											decorative={copy === 1}
 											className="opacity-80"

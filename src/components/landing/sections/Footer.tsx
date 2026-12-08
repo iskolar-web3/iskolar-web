@@ -1,45 +1,34 @@
 import { useState } from "react"
 import { Mail } from "lucide-react"
-import { liveProducts } from "@/components/landing/products"
 import { socialIcons } from "@/components/landing/SocialIcon"
-import { socials } from "@/components/landing/socials"
-
-const homeLinks = [
-  { name: "Home", href: "/#home" },
-  { name: "Products", href: "/#products" },
-  { name: "Stories", href: "/#testimonials" },
-  { name: "Ecosystem", href: "/#ecosystem" },
-  { name: "Press", href: "/#in-the-news" },
-  { name: "FAQs", href: "/#faqs" },
-]
-
-const productLinks = [
-  { name: "All Products", href: "/products" },
-  ...liveProducts.map((p) => ({ name: p.name, href: `/#${p.id}` })),
-]
-
-const aboutLinks = [
-  { name: "Company Overview", href: "/about#company-overview" },
-  { name: "Mission & Vision", href: "/about#mission-vision" },
-  { name: "Partnerships", href: "/about#partnerships" },
-  { name: "Our Team", href: "/about#team" },
-  { name: "Socials", href: "/about/socials" },
-]
-
-const legalLinks = [
-  { name: "Privacy Policy", href: "/privacy-policy" },
-  { name: "Terms & Conditions", href: "/terms-conditions" },
-]
-
-const socialLinks = socials
-  .filter((s) => s.inFooter)
-  .map((s) => ({ name: s.name, icon: socialIcons[s.id], href: s.href }))
+import { copyrightText, liveProducts } from "@/lib/cms/derive"
+import { useSiteContent } from "@/lib/cms/queries"
 
 const GMAIL_COMPOSE_URL = "https://mail.google.com/mail/u/0/#all?compose=new"
-const CONTACT_EMAIL = "hello@iskolar.io"
 
 export function Footer() {
   const [emailCopied, setEmailCopied] = useState(false)
+  const content = useSiteContent()
+  const footer = content.site.footer
+  const CONTACT_EMAIL = footer.contactEmail
+
+  // Columns in the order the CMS lists them; a column can append live products.
+  const columns = footer.columns.map((column) => ({
+    id: column.id,
+    heading: column.heading,
+    links: [
+      ...column.links.map((link) => ({ name: link.label, href: link.href })),
+      ...(column.includeLiveProducts
+        ? liveProducts(content).map((p) => ({ name: p.name, href: `/#${p.id}` }))
+        : []),
+    ],
+  }))
+
+  const socialLinks = footer.showSocialLinks
+    ? content.socials.items
+        .filter((s) => s.inFooter)
+        .map((s) => ({ name: s.name, icon: socialIcons[s.icon], href: s.href }))
+    : []
 
   const handleEmailClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault()
@@ -62,14 +51,14 @@ export function Footer() {
               <a href="/">
                 <div className="w-25 h-10 md:w-34 md:h-14 flex items-center mb-2 justify-center">
                   <img
-                    src={"/logo2.png"}
-                    alt="Logo"
+                    src={footer.logo.src}
+                    alt={footer.logo.alt}
                     className="w-full h-full object-cover"
                   />
                 </div>
               </a>
               <p className="text-secondary/80 text-sm leading-relaxed mb-6 max-w-xs">
-                Tools for every step of a Filipino student's journey, from choosing a course to proving a diploma.
+                {footer.description}
               </p>
               {/* Social Links */}
               <div className="flex flex-wrap items-center gap-3">
@@ -88,65 +77,24 @@ export function Footer() {
               </div>
             </div>
 
-            {/* Home */}
-            <div>
-              <h4 className="text-secondary/50 text-[11px] font-medium uppercase tracking-[0.18em] mb-4">Home</h4>
-              <ul className="space-y-3">
-                {homeLinks.map((link) => (
-                  <li key={link.name}>
-                    <a href={link.href} className="text-secondary/75 hover:text-secondary text-sm inline-block transition-all duration-200 hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:hover:translate-x-0">
-                      {link.name}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Products */}
-            <div>
-              <h4 className="text-secondary/50 text-[11px] font-medium uppercase tracking-[0.18em] mb-4">Products</h4>
-              <ul className="space-y-3">
-                {productLinks.map((link) => (
-                  <li key={link.name}>
-                    <a href={link.href} className="text-secondary/75 hover:text-secondary text-sm inline-block transition-all duration-200 hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:hover:translate-x-0">
-                      {link.name}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* About */}
-            <div>
-              <h4 className="text-secondary/50 text-[11px] font-medium uppercase tracking-[0.18em] mb-4">About</h4>
-              <ul className="space-y-3">
-                {aboutLinks.map((link) => (
-                  <li key={link.name}>
-                    <a href={link.href} className="text-secondary/75 hover:text-secondary text-sm inline-block transition-all duration-200 hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:hover:translate-x-0">
-                      {link.name}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Legal */}
-            <div>
-              <h4 className="text-secondary/50 text-[11px] font-medium uppercase tracking-[0.18em] mb-4">Legal</h4>
-              <ul className="space-y-3">
-                {legalLinks.map((link) => (
-                  <li key={link.name}>
-                    <a href={link.href} className="text-secondary/75 hover:text-secondary text-sm inline-block transition-all duration-200 hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:hover:translate-x-0">
-                      {link.name}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            {columns.map((column) => (
+              <div key={column.id}>
+                <h4 className="text-secondary/50 text-[11px] font-medium uppercase tracking-[0.18em] mb-4">{column.heading}</h4>
+                <ul className="space-y-3">
+                  {column.links.map((link) => (
+                    <li key={`${link.name}-${link.href}`}>
+                      <a href={link.href} className="text-secondary/75 hover:text-secondary text-sm inline-block transition-all duration-200 hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:hover:translate-x-0">
+                        {link.name}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
 
             {/* Contact */}
             <div>
-              <h4 className="text-secondary/50 text-[11px] font-medium uppercase tracking-[0.18em] mb-4">Contact Us</h4>
+              <h4 className="text-secondary/50 text-[11px] font-medium uppercase tracking-[0.18em] mb-4">{footer.contactHeading}</h4>
               <a
                 href={GMAIL_COMPOSE_URL}
                 onClick={handleEmailClick}
@@ -159,9 +107,9 @@ export function Footer() {
           </div>
 
           <div className="mt-16 pt-8 border-t border-secondary/10 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <p className="text-secondary/60 text-sm">&copy; {new Date().getFullYear()} iSkolar Technologies Inc. All rights reserved.</p>
+            <p className="text-secondary/60 text-sm">{copyrightText(footer.copyright)}</p>
             <div className="text-end">
-              <p className="text-secondary/60 text-sm">Built For Students, Built By Students.</p>
+              {footer.tagline && <p className="text-secondary/60 text-sm">{footer.tagline}</p>}
               {/* <p className="text-secondary text-sm">Powered by Lumen.</p> */}
             </div>
           </div>

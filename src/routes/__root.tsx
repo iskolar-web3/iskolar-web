@@ -3,9 +3,10 @@ import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { createRootRouteWithContext, Outlet } from "@tanstack/react-router";
 import type { JSX } from "react";
 import type { AuthContextValue } from "@/auth";
-import { ChatWidget } from "@/components/ChatWidget";
 import { Toaster } from "@/components/Toast";
 import { NotFoundPage } from "@/components/NotFound";
+import { PreviewBanner } from "@/components/PreviewBanner";
+import { SiteChat } from "@/components/SiteChat";
 
 type RouterContext = {
 	queryClient: QueryClient;
@@ -22,7 +23,8 @@ function RouteComponent(): JSX.Element {
 		<>
 			<Outlet />
 			<Toaster />
-			<ChatWidget />
+			<SiteChat />
+			<PreviewBanner />
 			{import.meta.env.DEV && <ReactQueryDevtools />}
 		</>
 	);
