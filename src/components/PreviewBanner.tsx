@@ -1,4 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 import { Eye, X } from "lucide-react";
 import type { JSX } from "react";
 import { setPreviewMode, usePreviewMode } from "@/lib/cms/preview";
@@ -13,19 +14,26 @@ export function PreviewBanner(): JSX.Element | null {
 	const preview = usePreviewMode();
 	const { invalidDrafts } = useSiteContentResult();
 	const queryClient = useQueryClient();
+	const navigate = useNavigate();
 	if (!preview) return null;
 
 	const exit = () => {
 		setPreviewMode(false);
 		queryClient.invalidateQueries({ queryKey: cmsKeys.all });
+		// The preview opens in its own tab: close it to land back on the editor.
+		// Browsers refuse to close some tabs, so fall back to opening the editor.
+		window.close();
+		window.setTimeout(() => {
+			if (!window.closed) void navigate({ to: "/site-content" });
+		}, 150);
 	};
 
 	return (
 		<aside
 			aria-label="Preview mode"
-			className="fixed bottom-3 left-3 z-[60] flex max-w-[calc(100vw-7rem)] items-start gap-3 rounded-2xl bg-[#1f2a52] px-4 py-3 text-xs text-white shadow-xl"
+			className="fixed bottom-3 left-3 z-[60] flex max-w-[calc(100vw-7rem)] items-center gap-3 rounded-2xl bg-[#1f2a52] px-4 py-3 text-xs text-white shadow-xl"
 		>
-			<Eye className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+			<Eye className="h-4 w-4 shrink-0" aria-hidden />
 			<div className="min-w-0">
 				<p className="font-medium">Previewing draft content</p>
 				<p className="text-white/70">
