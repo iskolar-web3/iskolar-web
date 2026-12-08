@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Mail } from "lucide-react"
-import { products } from "@/components/landing/products"
+import { liveProducts } from "@/components/landing/products"
 import { socialIcons } from "@/components/landing/SocialIcon"
 import { socials } from "@/components/landing/socials"
 
@@ -14,7 +14,7 @@ const homeLinks = [
 
 const productLinks = [
   { name: "All Products", href: "/products" },
-  ...products.map((p) => ({ name: p.name, href: `/#${p.id}` })),
+  ...liveProducts.map((p) => ({ name: p.name, href: `/#${p.id}` })),
 ]
 
 const aboutLinks = [
