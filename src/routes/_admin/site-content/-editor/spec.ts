@@ -74,7 +74,6 @@ export type FieldSpec =
 export type SectionSpec = { title: string; help?: string; fields: FieldSpec[] };
 
 export type DocumentSpec = {
-	description: string;
 	/** Page to open when previewing this document's draft. */
 	previewPath: (content: CmsContent) => string;
 	sections: SectionSpec[];
@@ -280,8 +279,6 @@ const linkList = (key: string, label: string): ListSpec => ({
 });
 
 const site: DocumentSpec = {
-	description:
-		"Shared across every page: the top navigation, the footer, and the chat assistant.",
 	previewPath: () => "/",
 	sections: [
 		{
@@ -394,8 +391,6 @@ const site: DocumentSpec = {
 };
 
 const products: DocumentSpec = {
-	description:
-		"The student path. Used by the home page, the Products page, the navigation, the footer, and the FAQ. Steps are numbered in this order.",
 	previewPath: () => "/products",
 	sections: [
 		{
@@ -455,8 +450,6 @@ const products: DocumentSpec = {
 };
 
 const partners: DocumentSpec = {
-	description:
-		"Partner tiers and logos. Used by the home page (“Trusted by” strip and Ecosystem) and the About page.",
 	previewPath: () => "/#ecosystem",
 	sections: [
 		{
@@ -585,8 +578,6 @@ const partners: DocumentSpec = {
 };
 
 const team: DocumentSpec = {
-	description:
-		"Team groups and members. Every member gets a profile page at /about/team/<slug>.",
 	previewPath: () => "/about#team",
 	sections: [
 		{
@@ -696,7 +687,6 @@ const team: DocumentSpec = {
 };
 
 const home: DocumentSpec = {
-	description: "Copy for the home page sections.",
 	previewPath: () => "/",
 	sections: [
 		seoSection,
@@ -883,7 +873,6 @@ const titledText = (key: string, label: string) =>
 	]);
 
 const about: DocumentSpec = {
-	description: "Copy for the About page.",
 	previewPath: () => "/about",
 	sections: [
 		seoSection,
@@ -977,7 +966,6 @@ const SOCIAL_ICON_LABELS: Record<string, string> = {
 };
 
 const socials: DocumentSpec = {
-	description: "The Socials page. Profiles can also be listed in the footer.",
 	previewPath: () => "/about/socials",
 	sections: [
 		seoSection,
@@ -1031,8 +1019,6 @@ const socials: DocumentSpec = {
 };
 
 const productsPage: DocumentSpec = {
-	description:
-		"Copy for the Products page. The products themselves are edited under Products.",
 	previewPath: () => "/products",
 	sections: [
 		seoSection,
@@ -1057,8 +1043,6 @@ const productsPage: DocumentSpec = {
 };
 
 const teamProfile: DocumentSpec = {
-	description:
-		"The layout every team member's profile page shares. Members are edited under Team members.",
 	previewPath: (content) => {
 		const first = listedMembers(content).find((m) => m.visible);
 		return first ? memberPath(first) : "/about";
@@ -1082,8 +1066,6 @@ const teamProfile: DocumentSpec = {
 };
 
 const legal = (path: string): DocumentSpec => ({
-	description:
-		"Each publish is kept in the version history, so earlier wording can be viewed and restored.",
 	previewPath: () => path,
 	sections: [
 		seoSection,

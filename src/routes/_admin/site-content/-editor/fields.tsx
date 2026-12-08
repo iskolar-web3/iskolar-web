@@ -1,3 +1,4 @@
+import { Reorder, useDragControls } from "framer-motion";
 import {
 	ArrowDown,
 	ArrowUp,
@@ -5,6 +6,7 @@ import {
 	ChevronRight,
 	Eye,
 	EyeOff,
+	GripVertical,
 	ImageUp,
 	Link2,
 	List,
@@ -897,6 +899,18 @@ function ListField({ spec, path }: { spec: ListSpec; path: CmsPath }) {
 		update(path, swap(items));
 	}
 
+	// Drag and drop: the group hands back the keys in their new order.
+	function reorder(nextKeys: string[]) {
+		const order = nextKeys.map((key) => keys.current.indexOf(key));
+		if (order.some((i) => i < 0 || i >= items.length)) return;
+		if (order.every((from, to) => from === to)) return;
+		keys.current = nextKeys;
+		update(
+			path,
+			order.map((from) => items[from]),
+		);
+	}
+
 	const id = fieldId(path);
 	return (
 		<div id={id} tabIndex={-1} className="outline-none">
@@ -911,7 +925,12 @@ function ListField({ spec, path }: { spec: ListSpec; path: CmsPath }) {
 			)}
 			<Help>{spec.help}</Help>
 			<Errors path={path} />
-			<ul className="mt-2 space-y-2">
+			<Reorder.Group
+				axis="y"
+				values={keys.current.slice(0, items.length)}
+				onReorder={reorder}
+				className="mt-2 space-y-2"
+			>
 				{items.map((item, index) => {
 					const key = keys.current[index];
 					const itemPath = [...path, index];
@@ -938,94 +957,114 @@ function ListField({ spec, path }: { spec: ListSpec; path: CmsPath }) {
 					};
 
 					return (
-						<li
+						<SortableRow
 							key={key}
+							value={key}
 							className={cn(
 								"rounded-lg border bg-white",
 								problems > 0 ? "border-red-200" : "border-[#E0ECFF]",
 							)}
 						>
-							<div className="flex items-center gap-1 pr-1.5">
-								<button
-									type="button"
-									onClick={() => toggle(key)}
-									aria-expanded={isOpen}
-									className="flex min-w-0 flex-1 items-center gap-2 px-3 py-2.5 text-left"
-								>
-									<ChevronRight
-										className={cn(
-											"h-4 w-4 shrink-0 text-[#9CA3AF] transition-transform",
-											isOpen && "rotate-90",
+							{(startDrag) => (
+								<>
+									<div className="flex items-center gap-1 pr-1.5">
+										{!readOnly && (
+											<button
+												type="button"
+												title="Drag to reorder"
+												aria-label="Drag to reorder"
+												onPointerDown={startDrag}
+												className="ml-1.5 cursor-grab touch-none rounded-md p-1 text-[#9CA3AF] transition-colors hover:bg-[#F3F8FF] hover:text-primary active:cursor-grabbing"
+											>
+												<GripVertical className="h-4 w-4" />
+											</button>
 										)}
-									/>
-									<span
-										className={cn(
-											"truncate text-sm",
-											visible ? "text-primary" : "text-[#9CA3AF] line-through",
-										)}
-									>
-										{label}
-									</span>
-									{!visible && (
-										<span className="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-[10px] text-gray-500">
-											Hidden
-										</span>
-									)}
-									{problems > 0 && (
-										<span className="shrink-0 rounded-full bg-red-50 px-2 py-0.5 text-[10px] text-red-600">
-											{problems} to fix
-										</span>
-									)}
-								</button>
-								{!readOnly && (
-									<>
-										<IconButton
-											label="Move up"
-											disabled={index === 0}
-											onClick={() => move(index, -1)}
+										<button
+											type="button"
+											onClick={() => toggle(key)}
+											aria-expanded={isOpen}
+											className="flex min-w-0 flex-1 items-center gap-2 px-3 py-2.5 text-left"
 										>
-											<ArrowUp className="h-4 w-4" />
-										</IconButton>
-										<IconButton
-											label="Move down"
-											disabled={index === items.length - 1}
-											onClick={() => move(index, 1)}
-										>
-											<ArrowDown className="h-4 w-4" />
-										</IconButton>
-										<IconButton
-											label={visible ? "Hide" : "Show"}
-											onClick={() => update([...itemPath, "visible"], !visible)}
-										>
-											{visible ? (
-												<Eye className="h-4 w-4" />
-											) : (
-												<EyeOff className="h-4 w-4" />
+											<ChevronRight
+												className={cn(
+													"h-4 w-4 shrink-0 text-[#9CA3AF] transition-transform",
+													isOpen && "rotate-90",
+												)}
+											/>
+											<span
+												className={cn(
+													"truncate text-sm",
+													visible
+														? "text-primary"
+														: "text-[#9CA3AF] line-through",
+												)}
+											>
+												{label}
+											</span>
+											{!visible && (
+												<span className="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-[10px] text-gray-500">
+													Hidden
+												</span>
 											)}
-										</IconButton>
-										<IconButton
-											label="Delete"
-											danger
-											onClick={() => remove(index)}
-										>
-											<Trash2 className="h-4 w-4" />
-										</IconButton>
-									</>
-								)}
-							</div>
-							{isOpen && (
-								<div className="border-t border-[#E0ECFF] px-4 py-4">
-									<EditorStateContext.Provider
-										value={{ ...state, update: itemUpdate }}
-									>
-										<FieldList fields={spec.fields} path={itemPath} />
-									</EditorStateContext.Provider>
-								</div>
+											{problems > 0 && (
+												<span className="shrink-0 rounded-full bg-red-50 px-2 py-0.5 text-[10px] text-red-600">
+													{problems} to fix
+												</span>
+											)}
+										</button>
+										{!readOnly && (
+											<>
+												<IconButton
+													label="Move up"
+													disabled={index === 0}
+													onClick={() => move(index, -1)}
+												>
+													<ArrowUp className="h-4 w-4" />
+												</IconButton>
+												<IconButton
+													label="Move down"
+													disabled={index === items.length - 1}
+													onClick={() => move(index, 1)}
+												>
+													<ArrowDown className="h-4 w-4" />
+												</IconButton>
+												<IconButton
+													label={visible ? "Hide" : "Show"}
+													onClick={() =>
+														update([...itemPath, "visible"], !visible)
+													}
+												>
+													{visible ? (
+														<Eye className="h-4 w-4" />
+													) : (
+														<EyeOff className="h-4 w-4" />
+													)}
+												</IconButton>
+												<IconButton
+													label="Delete"
+													danger
+													onClick={() => remove(index)}
+												>
+													<Trash2 className="h-4 w-4" />
+												</IconButton>
+											</>
+										)}
+									</div>
+									{isOpen && (
+										<div className="border-t border-[#E0ECFF] px-4 py-4">
+											<EditorStateContext.Provider
+												value={{ ...state, update: itemUpdate }}
+											>
+												<FieldList fields={spec.fields} path={itemPath} />
+											</EditorStateContext.Provider>
+										</div>
+									)}
+								</>
 							)}
-						</li>
+						</SortableRow>
 					);
 				})}
-			</ul>
+			</Reorder.Group>
 			{items.length === 0 && (
 				<p className="mt-2 rounded-lg border border-dashed border-[#D8E6FF] px-3 py-4 text-center text-sm text-[#9CA3AF]">
 					No {spec.itemName}s yet.
@@ -1043,6 +1082,28 @@ function ListField({ spec, path }: { spec: ListSpec; path: CmsPath }) {
 				</Button>
 			)}
 		</div>
+	);
+}
+
+function SortableRow({
+	value,
+	className,
+	children,
+}: {
+	value: string;
+	className?: string;
+	children: (startDrag: (event: React.PointerEvent) => void) => ReactNode;
+}) {
+	const controls = useDragControls();
+	return (
+		<Reorder.Item
+			value={value}
+			dragListener={false}
+			dragControls={controls}
+			className={className}
+		>
+			{children((event) => controls.start(event))}
+		</Reorder.Item>
 	);
 }
 

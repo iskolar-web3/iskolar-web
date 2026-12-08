@@ -459,8 +459,6 @@ function DocumentEditor({
 				</p>
 			</div>
 
-			<p className="text-sm text-[#6B7280]">{spec.description}</p>
-
 			<IssuePanel
 				issues={check.issues}
 				current={documentKey}

@@ -1,6 +1,24 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ChevronRight, ExternalLink, Globe, Loader2, Send } from "lucide-react";
+import {
+	Building2,
+	ChevronRight,
+	ExternalLink,
+	Handshake,
+	House,
+	IdCard,
+	Info,
+	LayoutGrid,
+	LayoutTemplate,
+	Loader2,
+	type LucideIcon,
+	Package,
+	ScrollText,
+	Send,
+	Share2,
+	ShieldCheck,
+	Users,
+} from "lucide-react";
 import { useMemo, useState } from "react";
 import { LocalTimeClock } from "@/components/landing/LocalTimeClock";
 import { Button } from "@/components/ui/button";
@@ -12,6 +30,12 @@ import {
 	DialogTitle,
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+	Tooltip,
+	TooltipContent,
+	TooltipProvider,
+	TooltipTrigger,
+} from "@/components/ui/tooltip";
 import {
 	CmsApiError,
 	type CmsDocument,
@@ -28,8 +52,22 @@ import {
 	StatusBadge,
 	WarningPanel,
 } from "./-editor/shared";
-import { DOCUMENT_GROUPS, DOCUMENT_SPECS } from "./-editor/spec";
+import { DOCUMENT_GROUPS } from "./-editor/spec";
 import { checkDocument, usableContent } from "./-editor/state";
+
+const DOCUMENT_ICONS: Record<CmsDocumentKey, LucideIcon> = {
+	site: LayoutTemplate,
+	products: Package,
+	partners: Handshake,
+	team: Users,
+	home: House,
+	about: Building2,
+	socials: Share2,
+	productsPage: LayoutGrid,
+	teamProfile: IdCard,
+	privacy: ShieldCheck,
+	terms: ScrollText,
+};
 
 export const Route = createFileRoute("/_admin/site-content/")({
 	loader: ({ context }) =>
@@ -112,14 +150,29 @@ function SiteContentPage() {
 				<div className="relative flex flex-col gap-5">
 					<div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
 						<div>
-							<h1 className="text-3xl tracking-tight text-primary sm:text-[2.2rem]">
-								Website
-							</h1>
-							<p className="mt-1 max-w-xl text-sm text-[#6B7280]">
-								Edit the public pages of iskolar.io. Changes stay in drafts
-								until you publish them; preview shows drafts in this browser
-								only.
-							</p>
+							<div className="flex items-center gap-2">
+								<h1 className="text-3xl tracking-tight text-primary sm:text-[2.2rem]">
+									Website
+								</h1>
+								<TooltipProvider>
+									<Tooltip>
+										<TooltipTrigger asChild>
+											<button
+												type="button"
+												aria-label="About this page"
+												className="rounded-full p-1 text-[#8CA2D6] transition-colors hover:text-primary"
+											>
+												<Info className="h-5 w-5" />
+											</button>
+										</TooltipTrigger>
+										<TooltipContent side="right" className="max-w-xs">
+											Edit the public pages of iskolar.io. Changes stay in
+											drafts until you publish them; preview shows drafts in
+											this browser only.
+										</TooltipContent>
+									</Tooltip>
+								</TooltipProvider>
+							</div>
 						</div>
 						<LocalTimeClock compact />
 					</div>
@@ -227,39 +280,35 @@ function DocumentCard({
 	problems: number;
 }) {
 	const key = doc.documentKey;
+	const Icon = DOCUMENT_ICONS[key];
 	return (
 		<Link
 			to="/site-content/$key"
 			params={{ key }}
-			className="group flex flex-col gap-2 rounded-2xl border border-[#D8E6FF] bg-white/95 p-4 shadow-[0_18px_45px_-32px_rgba(58,82,166,0.4)] transition-colors hover:border-[#B9CEF5]"
+			className="group flex items-center gap-3 rounded-2xl border border-[#D8E6FF] bg-white/95 p-4 shadow-[0_18px_45px_-32px_rgba(58,82,166,0.4)] transition-colors hover:border-[#B9CEF5]"
 		>
-			<div className="flex items-start gap-3">
-				<div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#D9E7FF] bg-[#F3F8FF]">
-					<Globe className="h-4 w-4 text-[#3A52A6]" />
-				</div>
-				<div className="min-w-0 flex-1">
-					<p className="text-base text-primary">{CMS_DOCUMENT_LABELS[key]}</p>
-					<p className="line-clamp-2 text-xs text-[#6B7280]">
-						{DOCUMENT_SPECS[key].description}
-					</p>
-				</div>
-				<ChevronRight className="mt-1 h-4 w-4 shrink-0 text-[#9CA3AF] transition-transform group-hover:translate-x-0.5" />
+			<div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#D9E7FF] bg-[#F3F8FF]">
+				<Icon className="h-5 w-5 text-[#3A52A6]" />
 			</div>
-			<div className="flex flex-wrap items-center gap-2 pl-12">
-				<StatusBadge
-					status={doc.hasUnpublishedChanges ? "draft" : "published"}
-				/>
-				{problems > 0 && (
-					<span className="rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-xs text-red-600">
-						{problems} to fix
+			<div className="min-w-0 flex-1 space-y-1.5">
+				<p className="text-base text-primary">{CMS_DOCUMENT_LABELS[key]}</p>
+				<div className="flex flex-wrap items-center gap-2">
+					<StatusBadge
+						status={doc.hasUnpublishedChanges ? "draft" : "published"}
+					/>
+					{problems > 0 && (
+						<span className="rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-xs text-red-600">
+							{problems} to fix
+						</span>
+					)}
+					<span className="text-xs text-[#9CA3AF]">
+						{doc.hasUnpublishedChanges
+							? `Draft saved ${formatWhen(doc.draftUpdatedAt)}`
+							: `Live since ${formatWhen(doc.publishedAt)}`}
 					</span>
-				)}
-				<span className="text-xs text-[#9CA3AF]">
-					{doc.hasUnpublishedChanges
-						? `Draft saved ${formatWhen(doc.draftUpdatedAt)}`
-						: `Live since ${formatWhen(doc.publishedAt)}`}
-				</span>
+				</div>
 			</div>
+			<ChevronRight className="h-4 w-4 shrink-0 text-[#9CA3AF] transition-transform group-hover:translate-x-0.5" />
 		</Link>
 	);
 }
