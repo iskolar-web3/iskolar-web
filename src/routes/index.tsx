@@ -80,8 +80,8 @@ function App() {
 			<Hero ready={introDone} />
 			<Suspense fallback={<div className="min-h-[50vh]" />}>
 				<Journey />
-				<Ecosystem />
 				<Testimonials />
+				<Ecosystem />
 				<Spotlight />
 				<CTA />
 				<FAQ />
