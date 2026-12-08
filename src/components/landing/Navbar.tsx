@@ -7,8 +7,9 @@ import { liveProducts } from "@/components/landing/products";
 const homeSections = [
 	{ name: "Home", id: "home" },
 	{ name: "Products", id: "products" },
+	{ name: "Stories", id: "testimonials" },
 	{ name: "Ecosystem", id: "ecosystem" },
-	{ name: "In the News", id: "in-the-news" },
+	{ name: "Press", id: "in-the-news" },
 	{ name: "FAQs", id: "faqs" },
 ];
 

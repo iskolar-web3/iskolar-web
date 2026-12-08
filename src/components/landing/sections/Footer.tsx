@@ -7,8 +7,9 @@ import { socials } from "@/components/landing/socials"
 const homeLinks = [
   { name: "Home", href: "/#home" },
   { name: "Products", href: "/#products" },
+  { name: "Stories", href: "/#testimonials" },
   { name: "Ecosystem", href: "/#ecosystem" },
-  { name: "In the News", href: "/#in-the-news" },
+  { name: "Press", href: "/#in-the-news" },
   { name: "FAQs", href: "/#faqs" },
 ]
 
