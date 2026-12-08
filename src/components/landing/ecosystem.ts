@@ -14,7 +14,7 @@ export type EcosystemPartner = {
 export const ecosystemGroup = {
 	label: "Global Ecosystem Partners",
 	description:
-		"Global technology companies that back iSkolar with grants and support, helping our team build for Filipino students.",
+		"The global technology companies supporting iSkolar through startup grants and resources to empower students.",
 };
 
 export const ecosystemPartners: EcosystemPartner[] = [

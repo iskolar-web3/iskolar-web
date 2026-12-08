@@ -193,7 +193,7 @@ export const partnerGroups: PartnerGroup[] = [
 		category: "Strategic Incubation Partner",
 		label: "Strategic Incubation Partners",
 		description:
-			"The studios, hubs, and mentors who shape how iSkolar is built. They back our team with capital, technical guidance, and the networks that turn an idea into infrastructure students can rely on.",
+			"The technology companies, startup hubs, and mentors providing capital, technical guidance, and networks to help build iSkolar.",
 		partners: partners.filter(
 			(p) => p.category === "Strategic Incubation Partner",
 		),
@@ -202,14 +202,14 @@ export const partnerGroups: PartnerGroup[] = [
 		category: "Company Partner",
 		label: "Company Partners",
 		description:
-			"The companies that put iSkolar's verified credentials to work beyond the classroom, turning scholarship achievements into opportunities in the job market.",
+			"The companies helping turn credentials and scholarship achievements into career opportunities.",
 		partners: partners.filter((p) => p.category === "Company Partner"),
 	},
 	{
 		category: "Community Partner",
 		label: "Community Partners",
 		description:
-			"The communities that carry iSkolar to the students who need it. They open doors to learners, builders, and campuses across the Philippines, helping scholarships reach further than we could alone.",
+			"The communities connecting iSkolar with students, learners, and campuses across the Philippines.",
 		partners: partners.filter((p) => p.category === "Community Partner"),
 	},
 ];
