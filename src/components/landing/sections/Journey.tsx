@@ -241,11 +241,10 @@ export function Journey() {
 	return (
 		<section id="products" className="relative pt-24 lg:pt-36">
 			<div className="relative z-30 mx-auto max-w-6xl px-4 sm:px-12 lg:px-0">
-				<MotionContainer className="mb-6 lg:mb-10" viewportMargin="-50px">
+				<MotionContainer className="mb-0 lg:mb-2" viewportMargin="-50px">
 					<SectionHeader
 						eyebrow="Our products"
 						title="One path, six products"
-						description="Each product meets students at a different step, from choosing a course to proving a diploma."
 					/>
 				</MotionContainer>
 			</div>

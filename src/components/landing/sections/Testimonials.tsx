@@ -158,7 +158,6 @@ export function Testimonials() {
 				<SectionHeader
 					eyebrow="Scholar stories"
 					title="Real students, real funding"
-					description="Early feedback from the students using iSkolar, posted on their own LinkedIn."
 					className="mb-12 lg:mb-16"
 				/>
 			</MotionContainer>

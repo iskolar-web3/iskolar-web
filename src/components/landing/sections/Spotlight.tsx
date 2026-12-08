@@ -76,7 +76,6 @@ export function Spotlight() {
 				<SectionHeader
 					eyebrow="Spotlight"
 					title="iSkolar in the press"
-					description="Coverage of the team and the partnerships we've built."
 					className="mb-14 lg:mb-20"
 				/>
 
