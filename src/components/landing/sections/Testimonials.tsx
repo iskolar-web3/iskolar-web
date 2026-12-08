@@ -3,6 +3,7 @@ import {
 	ChevronLeft,
 	ChevronRight,
 	ExternalLink,
+	Info,
 	Linkedin,
 	Loader2,
 	Quote,
@@ -247,6 +248,11 @@ export function Testimonials() {
 					})}
 				</div>
 			</div>
+
+			<p className="relative z-30 mx-auto mt-2 flex max-w-6xl items-center justify-center gap-2 text-center text-xs text-secondary/60">
+				<Info className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
+				Turn off your ad blocker to view posts fully.
+			</p>
 
 			{/* Embedded LinkedIn post modal */}
 			<Dialog
