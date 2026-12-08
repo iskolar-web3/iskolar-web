@@ -60,7 +60,7 @@ export function Ecosystem() {
 												alt={partner.name}
 												loading="lazy"
 												style={{ filter: BLUE_TINT }}
-												className="h-4 w-auto object-contain sm:h-5"
+												className="h-5 w-auto object-contain sm:h-7"
 											/>
 										) : (
 											<>
@@ -70,9 +70,9 @@ export function Ecosystem() {
 													aria-hidden
 													loading="lazy"
 													style={{ filter: BLUE_TINT }}
-													className="h-5 w-5 object-contain sm:h-7 sm:w-7"
+													className="h-6 w-6 object-contain sm:h-9 sm:w-9"
 												/>
-												<span className="text-base sm:text-xl">
+												<span className="text-lg sm:text-2xl">
 													{partner.name}
 												</span>
 											</>
