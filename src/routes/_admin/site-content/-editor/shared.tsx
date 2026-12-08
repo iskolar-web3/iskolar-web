@@ -1,5 +1,12 @@
 import { Link } from "@tanstack/react-router";
-import { AlertTriangle, CircleAlert } from "lucide-react";
+import {
+	AlertTriangle,
+	CircleAlert,
+	CircleCheck,
+	FileClock,
+	type LucideIcon,
+	PencilLine,
+} from "lucide-react";
 import type { CmsDocument } from "@/lib/cms/api";
 import {
 	CMS_DOCUMENT_LABELS,
@@ -25,31 +32,36 @@ export type DocumentStatus = "unsaved" | "draft" | "published";
 
 const STATUS_STYLES: Record<
 	DocumentStatus,
-	{ label: string; className: string }
+	{ label: string; className: string; icon: LucideIcon }
 > = {
 	unsaved: {
 		label: "Unsaved changes",
-		className: "bg-amber-50 text-amber-700 border border-amber-200",
+		className: "text-amber-700 border border-amber-200",
+		icon: PencilLine,
 	},
 	draft: {
 		label: "Draft not published",
-		className: "bg-blue-50 text-blue-700 border border-blue-200",
+		className: "text-blue-700 border border-blue-200",
+		icon: FileClock,
 	},
 	published: {
 		label: "Published",
-		className: "bg-emerald-50 text-emerald-700 border border-emerald-200",
+		className: "text-emerald-700 border border-emerald-200",
+		icon: CircleCheck,
 	},
 };
 
 export function StatusBadge({ status }: { status: DocumentStatus }) {
 	const style = STATUS_STYLES[status];
+	const Icon = style.icon;
 	return (
 		<span
 			className={cn(
-				"inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs",
+				"inline-flex shrink-0 items-center gap-1.5 rounded-2xl px-2.5 py-0.5 text-xs",
 				style.className,
 			)}
 		>
+			<Icon className="h-3.5 w-3.5" />
 			{style.label}
 		</span>
 	);

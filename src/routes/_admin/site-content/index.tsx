@@ -287,7 +287,7 @@ function DocumentCard({
 			params={{ key }}
 			className="group flex items-center gap-3 rounded-2xl border border-[#D8E6FF] bg-white/95 p-4 shadow-[0_18px_45px_-32px_rgba(58,82,166,0.4)] transition-colors hover:border-[#B9CEF5]"
 		>
-			<div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#D9E7FF] bg-[#F3F8FF]">
+			<div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[#D9E7FF]">
 				<Icon className="h-5 w-5 text-[#3A52A6]" />
 			</div>
 			<div className="min-w-0 flex-1 space-y-1.5">
