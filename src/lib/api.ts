@@ -36,7 +36,8 @@ export async function uploadFile(
 		| "profile-images"
 		| "scholarship-images"
 		| "application-files"
-		| "disbursement-files" = "profile-images",
+		| "disbursement-files"
+		| "site-images" = "profile-images",
 ): Promise<ApiResponse<FileDataResponse>> {
 	const formData = new FormData();
 	formData.append("file", file);

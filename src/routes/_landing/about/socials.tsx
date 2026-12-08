@@ -4,9 +4,9 @@ import { JsonLd } from "@/components/JsonLd";
 import AnimatedBackground from "@/components/landing/AnimatedBackground";
 import Navbar from "@/components/landing/Navbar";
 import { ScrollToTop } from "@/components/landing/ScrollToTop";
-import { socials } from "@/components/landing/socials";
-import { SEO } from "@/components/SEO";
+import { PageSEO } from "@/components/SEO";
 import { useSmoothScroll } from "@/hooks/useSmoothScroll";
+import { currentSiteContentQueryOptions, useSiteContent } from "@/lib/cms/queries";
 import { breadcrumbJsonLd } from "@/lib/seo";
 
 const SocialsSection = lazy(() => import("@/components/landing/about/Socials"));
@@ -17,30 +17,22 @@ const Footer = lazy(() =>
 );
 
 export const Route = createFileRoute("/_landing/about/socials")({
+	loader: ({ context }) =>
+		context.queryClient.ensureQueryData(currentSiteContentQueryOptions()),
 	component: SocialsPage,
 });
 
-// The Facebook group is a community, not an iSkolar profile, so it stays out of
-// sameAs, which should only list accounts the organization itself runs.
-const officialProfiles = socials.filter((s) => s.id !== "community");
-
-const description = `Follow iSkolar on ${new Intl.ListFormat("en", {
-	style: "long",
-	type: "conjunction",
-}).format(
-	officialProfiles.map((s) => s.name),
-)}, or join our community of students and scholars.`;
-
 function SocialsPage() {
+	const { seo, items } = useSiteContent().socials;
+	const description = seo.description;
+	// Communities (the Facebook group) are not iSkolar profiles, so they stay out
+	// of sameAs, which should only list accounts the organization itself runs.
+	const officialProfiles = items.filter((s) => s.kind === "profile");
 	useSmoothScroll();
 
 	return (
 		<main className="cursor-academic relative isolate min-h-screen bg-background text-secondary">
-			<SEO
-				title="Social Media and Community"
-				description={description}
-				canonicalPath="/about/socials"
-			/>
+			<PageSEO seo={seo} canonicalPath="/about/socials" />
 			<JsonLd
 				data={{
 					"@context": "https://schema.org",

@@ -4,10 +4,11 @@ import {
 } from "@/components/landing/MotionContainer";
 import { SectionHeader } from "@/components/landing/SectionHeader";
 import { socialIcons, solidSocialIds } from "@/components/landing/SocialIcon";
-import { type Social, socials } from "@/components/landing/socials";
+import { useSiteContent } from "@/lib/cms/queries";
+import type { Social } from "@/lib/cms/schema";
 
 function SocialLogo({ social }: { social: Social }) {
-	const Icon = socialIcons[social.id];
+	const Icon = socialIcons[social.icon];
 	return (
 		<a
 			href={social.href}
@@ -19,7 +20,7 @@ function SocialLogo({ social }: { social: Social }) {
 			<Icon
 				className="h-16 w-16 transition-transform duration-300 ease-out group-hover:-translate-y-2 group-hover:scale-110 group-focus-visible:-translate-y-2 group-focus-visible:scale-110 group-active:scale-100 sm:h-24 sm:w-24 lg:h-32 lg:w-32 xl:h-36 xl:w-36 motion-reduce:transition-none motion-reduce:group-hover:transform-none motion-reduce:group-focus-visible:transform-none"
 				strokeWidth={2}
-				fill={solidSocialIds.has(social.id) ? "currentColor" : "none"}
+				fill={solidSocialIds.has(social.icon) ? "currentColor" : "none"}
 			/>
 
 			{/* Name sits below the logo, out of the layout, and rises into view. Hover only exists with a pointer, so it is hidden on phones. */}
@@ -37,10 +38,8 @@ function SocialLogo({ social }: { social: Social }) {
 }
 
 export default function SocialsSection() {
-	// The Facebook group goes last, after the accounts people can follow.
-	const community = socials.find((s) => s.id === "community");
-	const channels = socials.filter((s) => s.id !== "community");
-	const logos = community ? [...channels, community] : channels;
+	// Cards follow the order set in the CMS.
+	const { heading, items: logos } = useSiteContent().socials;
 
 	return (
 		<section className="relative px-4 pt-16 pb-16 sm:px-12 lg:px-26 lg:pt-20 lg:pb-24">
@@ -49,7 +48,7 @@ export default function SocialsSection() {
 				viewportMargin="-50px"
 				staggerDelay={0.08}
 			>
-				<SectionHeader as="h1" title="Socials" className="mb-14 lg:mb-16" />
+				<SectionHeader as="h1" title={heading} className="mb-14 lg:mb-16" />
 
 				{/* Four columns; the leftover three centre themselves on row two. */}
 				<ul className="mx-auto flex max-w-4xl flex-wrap justify-center gap-y-12 sm:gap-y-16">

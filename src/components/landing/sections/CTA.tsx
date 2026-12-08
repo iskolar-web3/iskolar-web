@@ -1,26 +1,22 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { useEffect, useState } from "react";
-
-const ROTATING_LABELS = [
-	"Get Started",
-	"Be a scholar",
-	"Be a sponsor",
-	"Find Scholarships",
-	"Create Programs",
-];
+import { useSiteContent } from "@/lib/cms/queries";
 
 export function CTA() {
+	const { getStarted } = useSiteContent().home;
+	const ROTATING_LABELS = getStarted.button.labels.map((label) => label.text);
+	const labelCount = ROTATING_LABELS.length;
 	const reduce = useReducedMotion();
 	const [labelIndex, setLabelIndex] = useState(0);
 
 	useEffect(() => {
-		if (reduce) return;
+		if (reduce || labelCount < 2) return;
 		const id = setInterval(() => {
-			setLabelIndex((i) => (i + 1) % ROTATING_LABELS.length);
+			setLabelIndex((i) => (i + 1) % labelCount);
 		}, 3000);
 		return () => clearInterval(id);
-	}, [reduce]);
+	}, [reduce, labelCount]);
 
 	return (
 		<section id="get-started" className="px-4 sm:px-12 lg:px-26 py-12 lg:py-20">
@@ -61,17 +57,16 @@ export function CTA() {
 							className="h-1.5 w-1.5 rounded-full bg-tertiary"
 							style={{ animation: "soft-pulse 3s ease-in-out infinite" }}
 						/>
-						Get started
+						{getStarted.eyebrow}
 					</span>
 					<h2 className="mx-auto mt-6 max-w-3xl text-4xl sm:text-5xl lg:text-6xl text-tertiary leading-[1.05] tracking-tight text-balance">
-						Start wherever you are on the path
+						{getStarted.heading}
 					</h2>
 					<p className="mx-auto mt-6 mb-10 max-w-xl text-lg text-tertiary/75 text-pretty">
-						Students, sponsors, and schools can join iSkolar today, with more
-						products opening along the way.
+						{getStarted.description}
 					</p>
 					<motion.a
-						href="/login"
+						href={getStarted.button.href}
 						whileHover={
 							reduce
 								? undefined
@@ -103,7 +98,7 @@ export function CTA() {
 									transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
 									className="col-start-1 row-start-1 whitespace-nowrap"
 								>
-									{ROTATING_LABELS[labelIndex]}
+									{ROTATING_LABELS[labelIndex % labelCount]}
 								</motion.span>
 							</AnimatePresence>
 						</span>

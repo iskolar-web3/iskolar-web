@@ -3,66 +3,8 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion"
 import { MotionContainer, MotionItem } from "@/components/landing/MotionContainer"
 import { SectionHeader } from "@/components/landing/SectionHeader"
 import { Plus } from "lucide-react"
-import { type ProductStatus, products } from "@/components/landing/products"
-
-// Availability answer follows product statuses, so it never drifts from the Journey chips.
-function listNames(names: string[]) {
-  if (names.length <= 1) return names.join("")
-  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`
-}
-
-const namesWith = (status: ProductStatus) =>
-  products.filter((p) => p.status === status).map((p) => p.name)
-
-const availability = [
-  namesWith("Live").length > 0 && `${listNames(namesWith("Live"))} ${namesWith("Live").length > 1 ? "are" : "is"} live now.`,
-  namesWith("Pilot").length > 0 && `${listNames(namesWith("Pilot"))} ${namesWith("Pilot").length > 1 ? "are" : "is"} in pilot with partner schools.`,
-  namesWith("Soon").length > 0 && `${listNames(namesWith("Soon"))} ${namesWith("Soon").length > 1 ? "are" : "is"} coming soon.`,
-]
-  .filter(Boolean)
-  .join(" ")
-
-const faqs = [
-  {
-    question: "What is iSkolar?",
-    answer:
-      "iSkolar is a SEC registered EdTech company in the Philippines. We build six connected products that support students from senior high to their first job: PathFinder, Review, iSkolar, Academy, Vocation, and Verity.",
-  },
-  {
-    question: "Which product is right for me?",
-    answer:
-      "Choosing a college course? Start with PathFinder. Preparing for an entrance exam? Try Review. Need funding? Use iSkolar. Want to show your projects? Join Academy. Looking for an internship or a coach? Open Vocation. Need to share or check a diploma? Use Verity.",
-  },
-  {
-    question: "Are the products free for students?",
-    answer:
-      "Core features are free for students. Students never pay to apply for scholarships or publish projects. Some products offer optional paid extras, like full review courses, coaching sessions, or premium course reports.",
-  },
-  {
-    question: "Which products are available now?",
-    answer: availability,
-  },
-  {
-    question: "How do schools work with iSkolar?",
-    answer:
-      "Registrars use Verity to issue tamper proof transcripts and diplomas that anyone can verify. Scholarship offices use iSkolar to monitor funded students. Email us to set up a pilot for your school.",
-  },
-  {
-    question: "How is student data protected?",
-    answer:
-      "Verity anchors only a SHA-256 fingerprint of each credential on the blockchain, never personal data, in line with the Data Privacy Act. The credential file itself stays under the school's control.",
-  },
-  {
-    question: "How do I apply for a scholarship?",
-    answer:
-      "Create a free iSkolar account, browse available scholarships, review the requirements, and tap \"Apply Now.\" You fill out the form and upload any required documents directly in the app.",
-  },
-  {
-    question: "How do I get started as a sponsor?",
-    answer:
-      "Click 'Get Started' and choose the Sponsor role. Provide your organization or personal details, verify your identity, and you can start creating scholarship programs.",
-  },
-]
+import { fillAnswer } from "@/lib/cms/derive"
+import { useSiteContent } from "@/lib/cms/queries"
 
 interface AccordionItemProps {
   question: string
@@ -126,9 +68,17 @@ function AccordionItem({ question, answer, isOpen, onToggle }: AccordionItemProp
 }
 
 const GMAIL_COMPOSE_URL = "https://mail.google.com/mail/u/0/#all?compose=new"
-const CONTACT_EMAIL = "hello@iskolar.io"
 
 export function FAQ() {
+  const content = useSiteContent()
+  const { faq } = content.home
+  const CONTACT_EMAIL = faq.contactEmail
+  // "{{availability}}" in an answer follows the product statuses.
+  const faqs = faq.items.map((item) => ({
+    id: item.id,
+    question: item.question,
+    answer: fillAnswer(item.answer, content.products.items),
+  }))
   const [openIndex, setOpenIndex] = useState<number | null>(null)
   const [emailCopied, setEmailCopied] = useState(false)
 
@@ -153,11 +103,11 @@ export function FAQ() {
         <div className="lg:sticky lg:top-32 lg:self-start">
           <SectionHeader
             align="left"
-            eyebrow="Questions"
-            title="Frequently asked questions"
+            eyebrow={faq.eyebrow}
+            title={faq.heading}
           >
             <div className="mt-8">
-              <p className="text-secondary/60 mb-2">Still have questions?</p>
+              <p className="text-secondary/60 mb-2">{faq.contactText}</p>
               <a
                 href={GMAIL_COMPOSE_URL}
                 onClick={handleEmailClick}
@@ -176,7 +126,7 @@ export function FAQ() {
         >
           {faqs.map((faq, index) => (
             <AccordionItem
-              key={faq.question}
+              key={faq.id}
               question={faq.question}
               answer={faq.answer}
               isOpen={openIndex === index}

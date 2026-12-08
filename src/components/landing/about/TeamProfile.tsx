@@ -6,12 +6,15 @@ import {
 } from "@/components/landing/MotionContainer";
 import { SectionHeader } from "@/components/landing/SectionHeader";
 import {
+	fillTemplate,
 	groupLabel,
+	groupOf,
+	listedMembers,
 	productOf,
-	productTeamSites,
-	type TeamMember,
-	teamMembers,
-} from "@/components/landing/team";
+	urlLabel,
+} from "@/lib/cms/derive";
+import { useSiteContent } from "@/lib/cms/queries";
+import type { TeamMember } from "@/lib/cms/schema";
 import { memberDescription } from "@/lib/teamSeo";
 
 const pillButton =
@@ -20,19 +23,20 @@ const pillButton =
 // Teammates are shown from the same group, so a visitor who lands on one profile
 // can move to the next person, and crawlers get an internal link to each.
 function Teammates({ member }: { member: TeamMember }) {
-	const product = productOf(member);
-	const mates = teamMembers.filter(
-		(m) =>
-			m.slug !== member.slug &&
-			m.group === member.group &&
-			m.productId === member.productId,
+	const content = useSiteContent();
+	const product = productOf(content, member);
+	const mates = listedMembers(content).filter(
+		(m) => m.slug !== member.slug && m.groupId === member.groupId,
 	);
 	if (mates.length === 0) return null;
+	const heading = fillTemplate(content.teamProfile.relatedHeading, {
+		team: product ? `the ${product.name} team` : groupLabel(content, member),
+	});
 
 	return (
 		<MotionItem className="mt-14">
 			<h2 className="text-2xl text-secondary">
-				More from {product ? `the ${product.name} team` : groupLabel(member)}
+				{heading}
 			</h2>
 			<ul className="mt-6 grid gap-3 sm:grid-cols-2">
 				{mates.map((mate) => (
@@ -42,9 +46,9 @@ function Teammates({ member }: { member: TeamMember }) {
 							params={{ slug: mate.slug }}
 							className="group flex items-center gap-4 rounded-2xl border border-secondary/10 bg-card/80 p-3 pr-5 outline-none transition-colors hover:bg-secondary/[0.04] focus-visible:ring-2 focus-visible:ring-secondary/40"
 						>
-							{mate.image ? (
+							{mate.photo ? (
 								<img
-									src={mate.image}
+									src={mate.photo.src}
 									alt=""
 									aria-hidden
 									loading="lazy"
@@ -78,29 +82,33 @@ function Teammates({ member }: { member: TeamMember }) {
 }
 
 export default function TeamProfile({ member }: { member: TeamMember }) {
-	const product = productOf(member);
-	const site = product ? productTeamSites[product.id] : undefined;
+	const content = useSiteContent();
+	const product = productOf(content, member);
+	const siteUrl = product ? groupOf(content, member)?.url : undefined;
+	const site = siteUrl ? urlLabel(siteUrl) : undefined;
+	const { backLinkLabel, backLinkHref } = content.teamProfile;
+	const [backPath, backHash] = backLinkHref.split("#");
 
 	return (
 		<section className="w-full overflow-hidden px-4 py-16 text-secondary sm:px-12 sm:py-24 lg:px-26">
 			<MotionContainer className="relative z-26 mx-auto max-w-5xl">
 				<MotionItem>
 					<Link
-						to="/about"
-						hash="team"
+						to={(backPath || "/") as "/"}
+						hash={backHash}
 						className="inline-flex items-center gap-2 text-sm text-secondary/70 underline-offset-4 outline-none transition-colors hover:text-secondary hover:underline focus-visible:ring-2 focus-visible:ring-secondary/40"
 					>
 						<ArrowLeft aria-hidden className="h-4 w-4" />
-						Meet the whole team
+						{backLinkLabel}
 					</Link>
 				</MotionItem>
 
 				<MotionItem className="mt-6 rounded-3xl border border-secondary/10 bg-card/80 p-2 backdrop-blur">
 					<div className="grid items-center gap-8 rounded-[1.25rem] p-6 sm:p-10 md:grid-cols-[auto_1fr]">
-						{member.image ? (
+						{member.photo ? (
 							<img
-								src={member.image}
-								alt={`${member.name}, ${member.role} at iSkolar`}
+								src={member.photo.src}
+								alt={member.photo.alt}
 								decoding="async"
 								className="mx-auto h-44 w-44 rounded-full border-2 border-secondary/20 object-cover sm:h-56 sm:w-56"
 							/>
@@ -114,13 +122,13 @@ export default function TeamProfile({ member }: { member: TeamMember }) {
 						<SectionHeader
 							as="h1"
 							align="left"
-							eyebrow={groupLabel(member)}
+							eyebrow={groupLabel(content, member)}
 							title={member.name}
 							description={member.role}
 							className="max-w-none text-center md:text-left"
 						>
 							<p className="mt-6 max-w-xl text-base leading-relaxed text-secondary/80 text-pretty">
-								{memberDescription(member)}
+								{memberDescription(content, member)}
 							</p>
 
 							{product && site && (
@@ -144,7 +152,7 @@ export default function TeamProfile({ member }: { member: TeamMember }) {
 								)}
 								{product && site && (
 									<a
-										href={`https://${site}`}
+										href={siteUrl}
 										target="_blank"
 										rel="noopener noreferrer"
 										aria-label={`Visit ${product.name} at ${site}`}

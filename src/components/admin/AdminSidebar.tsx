@@ -1,6 +1,12 @@
 import { useState, useEffect } from "react";
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
-import { LayoutDashboard, Users, GraduationCap, LogOut } from "lucide-react";
+import {
+	Globe,
+	GraduationCap,
+	LayoutDashboard,
+	LogOut,
+	Users,
+} from "lucide-react";
 import { useAuth } from "@/auth";
 import {
 	Dialog,
@@ -16,6 +22,7 @@ const navItems = [
 	{ label: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
 	{ label: "Users", path: "/users-management", icon: Users },
 	{ label: "Scholarships", path: "/scholarships-management", icon: GraduationCap },
+	{ label: "Website", path: "/site-content", icon: Globe },
 ];
 
 interface AdminSidebarProps {
@@ -67,7 +74,9 @@ export default function AdminSidebar({ open, onClose }: AdminSidebarProps) {
 				<nav className="flex-1 px-3 py-4 space-y-1">
 					{navItems.map((item) => {
 						const Icon = item.icon;
-						const isActive = currentPath === item.path;
+						const isActive =
+							currentPath === item.path ||
+							currentPath.startsWith(`${item.path}/`);
 
 						return (
 							<Link

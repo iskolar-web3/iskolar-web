@@ -1,13 +1,14 @@
 import type Lenis from "lenis";
 import { ArrowUp, ArrowUpRight, Users } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
 	MotionContainer,
 	MotionItem,
 } from "@/components/landing/MotionContainer";
-import { type Product, products } from "@/components/landing/products";
 import { SectionHeader } from "@/components/landing/SectionHeader";
 import { onLenisChange } from "@/hooks/useSmoothScroll";
+import { useSiteContent } from "@/lib/cms/queries";
+import type { Product } from "@/lib/cms/schema";
 import { isLowEndDevice, prefersReducedMotion } from "@/lib/device";
 import type { IcebergScene } from "./iceberg-scene";
 import {
@@ -24,16 +25,18 @@ import {
 
 type Mode = "pending" | "3d" | "flat";
 
-const HEIGHTS = stationHeights(products.length);
-
 const SKY_GRADIENT =
 	"linear-gradient(to bottom, #b0c8ef 0%, #dbe7fa 45%, #f0f7ff 100%)";
 const SEA_GRADIENT =
 	"linear-gradient(to bottom, #7593d9 0%, #3d5cb5 18%, #213a8c 45%, #0f1c58 75%, #060b2a 100%)";
 
 function linkFor(product: Product) {
-	if (!product.href) return null;
-	return { href: product.href, external: product.href.startsWith("http") };
+	if (!product.button.visible) return null;
+	return {
+		href: product.button.href,
+		label: `${product.button.label} ${product.name}`,
+		external: product.button.href.startsWith("http"),
+	};
 }
 
 // Card outline cut like a slab of ice: two wide chipped corners on one
@@ -125,7 +128,7 @@ function ProductCard({
 					<div className="flex items-center gap-4">
 						<span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-card shadow-[0_14px_30px_-14px_rgba(58,82,166,0.7)] ring-1 ring-secondary/10">
 							<img
-								src={product.logo}
+								src={product.logo.src}
 								alt=""
 								aria-hidden
 								decoding="async"
@@ -176,7 +179,7 @@ function ProductCard({
 										: "bg-secondary text-tertiary hover:bg-secondary/90"
 								}`}
 							>
-								Visit {product.name}
+								{link.label}
 								<ArrowUpRight
 									className="h-4 w-4 transition-transform group-hover/cta:-translate-y-0.5 group-hover/cta:translate-x-0.5 motion-reduce:transition-none"
 									strokeWidth={1.75}
@@ -193,18 +196,20 @@ function ProductCard({
 function ProductStop({
 	product,
 	index,
+	under,
 	flat,
 	sectionRef,
 	cardRef,
 }: {
 	product: Product;
 	index: number;
+	/** Below the waterline. */
+	under: boolean;
 	flat: boolean;
 	sectionRef: (node: HTMLElement | null) => void;
 	cardRef: (node: HTMLElement | null) => void;
 }) {
 	const left = index % 2 === 0;
-	const under = HEIGHTS[index] < 0;
 	return (
 		<section
 			ref={sectionRef}
@@ -255,6 +260,15 @@ function ProductStop({
 }
 
 export default function ProductsExperience() {
+	const content = useSiteContent();
+	const products = content.products.items;
+	const page = content.productsPage;
+	// Stops follow the product list: their heights on the iceberg and numbers.
+	const HEIGHTS = useMemo(
+		() => stationHeights(products.length),
+		[products.length],
+	);
+	const logos = useMemo(() => products.map((p) => p.logo.src), [products]);
 	const [mode, setMode] = useState<Mode>("pending");
 	const [ready, setReady] = useState(false);
 	const rootRef = useRef<HTMLDivElement>(null);
@@ -324,7 +338,7 @@ export default function ProductsExperience() {
 			: previous + height;
 		const layout: ExperienceLayout = { width, height, stations, outroScroll };
 		sceneRef.current?.setLayout(layout);
-	}, []);
+	}, [products]);
 
 	// Re-measure whenever the page reflows.
 	useEffect(() => {
@@ -385,7 +399,7 @@ export default function ProductsExperience() {
 					try {
 						scene = createIcebergScene(canvas, {
 							heights: HEIGHTS,
-							logos: products.map((p) => p.logo),
+							logos,
 							reducedMotion: prefersReducedMotion(),
 							lowEnd: isLowEndDevice(),
 							onReady: () => setReady(true),
@@ -419,7 +433,7 @@ export default function ProductsExperience() {
 			scene?.dispose();
 			sceneRef.current = null;
 		};
-	}, [measure]);
+	}, [measure, HEIGHTS, logos]);
 
 	// Stop drawing once the footer covers the scene.
 	useEffect(() => {
@@ -433,7 +447,9 @@ export default function ProductsExperience() {
 	}, [mode]);
 
 	const flat = mode === "flat";
-	const firstUnder = HEIGHTS.findIndex((y) => y < 0);
+	// With a single product every stop is above the water.
+	const underIndex = HEIGHTS.findIndex((y) => y < 0);
+	const firstUnder = underIndex === -1 ? products.length : underIndex;
 	const skyStops = products.slice(0, firstUnder);
 	const seaStops = products.slice(firstUnder);
 
@@ -442,6 +458,7 @@ export default function ProductsExperience() {
 			key={product.id}
 			product={product}
 			index={index}
+			under={HEIGHTS[index] < 0}
 			flat={flat}
 			sectionRef={(node) => {
 				sectionRefs.current[index] = node;
@@ -475,12 +492,12 @@ export default function ProductsExperience() {
 					<MotionContainer staggerDelay={0.08} viewportMargin="0px">
 						<SectionHeader
 							as="h1"
-							title="Explore the whole iceberg"
-							description="Six products for every step of a student's journey, from choosing a course to proving a diploma."
+							title={page.heroHeading}
+							description={page.heroDescription}
 						/>
 						<MotionItem className="mt-8 flex flex-col items-center gap-3 text-secondary/60">
 							<span className="text-[11px] uppercase tracking-[0.22em]">
-								Scroll to dive
+								{page.scrollPrompt}
 							</span>
 							<span
 								aria-hidden
@@ -523,33 +540,34 @@ export default function ProductsExperience() {
 					<MotionContainer className="mx-auto max-w-2xl" viewportMargin="-60px">
 						<MotionItem>
 							<h2 className="text-3xl leading-[1.1] tracking-tight text-balance sm:text-4xl lg:text-5xl">
-								Six products, one path
+								{page.closingHeading}
 							</h2>
 						</MotionItem>
 						<MotionItem>
 							<p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-pretty text-tertiary/70 sm:text-lg">
-								From choosing a course to proving a diploma, start with the step
-								you are on today.
+								{page.closingDescription}
 							</p>
 						</MotionItem>
 						<MotionItem className="mt-9 flex flex-wrap items-center justify-center gap-3">
-							<a
-								href="/register"
-								className="group/cta inline-flex items-center gap-1.5 rounded-full bg-tertiary px-6 py-3 text-sm font-medium text-secondary transition-colors hover:bg-white"
-							>
-								Get started
-								<ArrowUpRight
-									className="h-4 w-4 transition-transform group-hover/cta:-translate-y-0.5 group-hover/cta:translate-x-0.5 motion-reduce:transition-none"
-									strokeWidth={1.75}
-								/>
-							</a>
+							{page.closingButton.visible && (
+								<a
+									href={page.closingButton.href}
+									className="group/cta inline-flex items-center gap-1.5 rounded-full bg-tertiary px-6 py-3 text-sm font-medium text-secondary transition-colors hover:bg-white"
+								>
+									{page.closingButton.label}
+									<ArrowUpRight
+										className="h-4 w-4 transition-transform group-hover/cta:-translate-y-0.5 group-hover/cta:translate-x-0.5 motion-reduce:transition-none"
+										strokeWidth={1.75}
+									/>
+								</a>
+							)}
 							<button
 								type="button"
 								onClick={() => scrollToY(0)}
 								className="inline-flex items-center gap-1.5 rounded-full border border-tertiary/25 px-6 py-3 text-sm font-medium text-tertiary transition-colors hover:bg-tertiary/10"
 							>
 								<ArrowUp className="h-4 w-4" strokeWidth={1.75} />
-								Back to the surface
+								{page.backToTopLabel}
 							</button>
 						</MotionItem>
 					</MotionContainer>

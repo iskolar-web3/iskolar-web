@@ -1,13 +1,15 @@
 import { MotionContainer } from "@/components/landing/MotionContainer"
 import { Target, Globe, Eye } from "lucide-react"
+import { useSiteContent } from "@/lib/cms/queries"
 
 export default function MissionVisionSection() {
+  const { missionVision, sdgs } = useSiteContent().about
   return (
     <section id="mission-vision" className="py-36 text-secondary w-full overflow-hidden">
       <MotionContainer>
         <div className="px-4 sm:px-12 lg:px-26 relative z-26">
           <h2 className="text-4xl md:text-5xl mb-12 text-center text-secondary">
-            Mission & Vision
+            {missionVision.heading}
           </h2>
           
           <div className="grid md:grid-cols-2 gap-8">
@@ -16,9 +18,9 @@ export default function MissionVisionSection() {
               <div className="w-16 h-16 flex items-center justify-center mb-4">
                 <Eye className="w-12 h-12 text-secondary" />
               </div>
-              <h3 className="text-2xl mb-4 text-secondary">Our Vision</h3>
+              <h3 className="text-2xl mb-4 text-secondary">{missionVision.vision.heading}</h3>
               <p className="text-lg text-secondary/80 leading-relaxed">
-                A world where every student's potential is recognized, accessible, and connected to the opportunities they deserve.
+                {missionVision.vision.text}
               </p>
             </div>
 
@@ -27,9 +29,9 @@ export default function MissionVisionSection() {
               <div className="w-16 h-16 flex items-center justify-center mb-4">
                 <Target className="w-12 h-12 text-secondary" />
               </div>
-              <h3 className="text-2xl mb-4 text-secondary">Our Mission</h3>
+              <h3 className="text-2xl mb-4 text-secondary">{missionVision.mission.heading}</h3>
               <p className="text-lg text-secondary/80 leading-relaxed">
-                To build the unified platform that centralizes student talent, simplifies credential verification, and seamlessly connects ambitious learners with scholarships, grants, and career-defining opportunities.
+                {missionVision.mission.text}
               </p>
             </div>
           </div>
@@ -40,68 +42,28 @@ export default function MissionVisionSection() {
               <div className="w-16 h-16 flex items-center justify-center mb-4">
                 <Globe className="w-12 h-12 text-secondary" />
               </div>
-              <h3 className="text-2xl mb-4 text-secondary">Contributing to UN Sustainable Development Goals</h3>
+              <h3 className="text-2xl mb-4 text-secondary">{sdgs.heading}</h3>
               <p className="text-secondary/80 max-w-3xl">
-                iSkolar contributes directly to multiple SDGs, especially:
+                {sdgs.intro}
               </p>
             </div>
 
             <div className="grid md:grid-cols-2 gap-6">
-              <div className="bg-background/30 rounded-xl p-6 border border-secondary/5 flex items-center gap-5">
-                <img
-                  src="/sdg/sdg4.png"
-                  alt="SDG 4: Quality Education"
-                  className="w-24 h-24 shrink-0 rounded-xl"
-                />
-                <div>
-                  <h4 className="text-xl mb-2 text-secondary">SDG 4: Quality Education</h4>
-                  <p className="text-secondary/80">
-                    Central goal: expanding access to scholarships and digitalizing access to education funding
-                  </p>
+              {sdgs.cards.map((card) => (
+                <div key={card.id} className="bg-background/30 rounded-xl p-6 border border-secondary/5 flex items-center gap-5">
+                  <img
+                    src={card.image.src}
+                    alt={card.image.alt}
+                    className="w-24 h-24 shrink-0 rounded-xl"
+                  />
+                  <div>
+                    <h4 className="text-xl mb-2 text-secondary">{card.title}</h4>
+                    <p className="text-secondary/80">
+                      {card.description}
+                    </p>
+                  </div>
                 </div>
-              </div>
-
-              <div className="bg-background/30 rounded-xl p-6 border border-secondary/5 flex items-center gap-5">
-                <img
-                  src="/sdg/sdg10.png"
-                  alt="SDG 10: Reduced Inequalities"
-                  className="w-24 h-24 shrink-0 rounded-xl"
-                />
-                <div>
-                  <h4 className="text-xl mb-2 text-secondary">SDG 10: Reduced Inequalities</h4>
-                  <p className="text-secondary/80">
-                    Enables fair access to scholarships regardless of background or location
-                  </p>
-                </div>
-              </div>
-
-              <div className="bg-background/30 rounded-xl p-6 border border-secondary/5 flex items-center gap-5">
-                <img
-                  src="/sdg/sdg9.png"
-                  alt="SDG 9: Innovation and Infrastructure"
-                  className="w-24 h-24 shrink-0 rounded-xl"
-                />
-                <div>
-                  <h4 className="text-xl mb-2 text-secondary">SDG 9: Innovation and Infrastructure</h4>
-                  <p className="text-secondary/80">
-                    Provides a digital ecosystem for scholarship management and application
-                  </p>
-                </div>
-              </div>
-
-              <div className="bg-background/30 rounded-xl p-6 border border-secondary/5 flex items-center gap-5">
-                <img
-                  src="/sdg/sdg17.png"
-                  alt="SDG 17: Partnerships for the Goals"
-                  className="w-24 h-24 shrink-0 rounded-xl"
-                />
-                <div>
-                  <h4 className="text-xl mb-2 text-secondary">SDG 17: Partnerships for the Goals</h4>
-                  <p className="text-secondary/80">
-                    Collaborates with schools, government, NGOs, and corporate sponsors
-                  </p>
-                </div>
-              </div>
+              ))}
             </div>
           </div>
 

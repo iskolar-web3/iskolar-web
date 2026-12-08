@@ -21,90 +21,18 @@ import {
 	DialogDescription,
 	DialogTitle,
 } from "@/components/ui/dialog";
+import { linkedInEmbedUrl } from "@/lib/cms/derive";
+import { useSiteContent } from "@/lib/cms/queries";
 
 type Testimonial = {
+	id: string;
 	quote: string;
 	name: string;
 	role: string;
-	initials: string;
 	// When present, the card opens a modal with the embedded LinkedIn post.
-	// embedUrl is the exact src from LinkedIn's "Embed this post" code
-	// (the URN type varies per post: urn:li:activity vs urn:li:share).
 	postUrl?: string;
 	embedUrl?: string;
 };
-
-// Quotes are pulled verbatim from each scholar's public LinkedIn post.
-// Placeholder entries (no postUrl) stay until real voices replace them.
-const testimonials: Testimonial[] = [
-	{
-		quote:
-			"Knowing that an organization like BYC Ventures and iSkolar believes in my vision and potential fuels my drive to keep innovating, engineering, and giving back to our local tech community.",
-		name: "Clarisse",
-		role: "Tech student leader · Tomorrow Fund scholar",
-		initials: "CS",
-		postUrl:
-			"https://www.linkedin.com/posts/clarisse-jem-salazar_bycventures-iskolar-tomorrowfund-activity-7466476500649701377-TUg5",
-		embedUrl:
-			"https://www.linkedin.com/embed/feed/update/urn:li:activity:7466476500649701377",
-	},
-	{
-		quote:
-			"Shoutout to iSkolar for an incredibly smooth and straightforward application process. More than the financial backing, the trust behind this initiative motivates me to keep building, learning, and pushing forward.",
-		name: "Jade Delovino",
-		role: "BSIT, PUP · Tomorrow Fund scholar",
-		initials: "JD",
-		postUrl:
-			"https://www.linkedin.com/posts/jade-delovino-8905b6373_iskolar-bycventures-share-7467173644046110720-e5ba/",
-		embedUrl:
-			"https://www.linkedin.com/embed/feed/update/urn:li:share:7467173644046110720",
-	},
-	{
-		quote:
-			"Unlike traditional scholarships where you wait months and constantly follow up, this process was fast, professional, and transparent. The funding hit my account exactly when I needed it.",
-		name: "Angelo Laus",
-		role: "BS Computer Science · Tomorrow Fund scholar",
-		initials: "AL",
-		embedUrl:
-			"https://www.linkedin.com/embed/feed/update/urn:li:share:7466325865480605696",
-	},
-	{
-		quote:
-			"the process was clear. the application was straightforward. the disbursement was fast. no endless follow-ups. no confusing steps. no feeling like you’re just waiting in the dark.",
-		name: "Alexi",
-		role: "BS Computer Science, Ateneo · Tomorrow Fund scholar",
-		initials: "AC",
-		embedUrl:
-			"https://www.linkedin.com/embed/feed/update/urn:li:share:7466481381368594432",
-	},
-	{
-		quote:
-			"I also appreciate how simple and smooth the whole process was. From application to receiving the scholarship, everything was clear and easy to follow. It didn’t feel complicated or stressful, which I really liked.",
-		name: "Aurold John Sadullo",
-		role: "BSIT, PUP · Tomorrow Fund scholar",
-		initials: "AS",
-		embedUrl:
-			"https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:7466462989563502592",
-	},
-	{
-		quote:
-			"What stood out to me about iSkolar was how simple, transparent, and accessible the entire experience was, from sign-up to application and disbursement.",
-		name: "Sonya Lee",
-		role: "BS Computer Science, NU Manila · Tomorrow Fund scholar",
-		initials: "SL",
-		embedUrl:
-			"https://www.linkedin.com/embed/feed/update/urn:li:share:7466447829515866112",
-	},
-	{
-		quote:
-			"What I liked about iSkolar was how simple and clear the whole process was. The application was straightforward, the updates were easy to follow, and the experience felt smooth from start to finish.",
-		name: "Lance Josh Corpuz",
-		role: "Tech student · Tomorrow Fund scholar",
-		initials: "LC",
-		embedUrl:
-			"https://www.linkedin.com/embed/feed/update/urn:li:share:7466496062808227841",
-	},
-];
 
 // Outline of a single large quotation mark: a soft rounded body whose bottom
 // left sweeps down into a tapered tail. Drawn in 0..1 bounding-box units
@@ -124,6 +52,17 @@ function postLinkFor(item: Testimonial): string | undefined {
 }
 
 export function Testimonials() {
+	const { stories } = useSiteContent().home;
+	// Quotes come from each scholar's public LinkedIn post; the embed is worked
+	// out from the post link.
+	const testimonials: Testimonial[] = stories.items.map((story) => ({
+		id: story.id,
+		quote: story.quote,
+		name: story.name,
+		role: story.role,
+		postUrl: story.postUrl || undefined,
+		embedUrl: linkedInEmbedUrl(story.postUrl),
+	}));
 	const reduce = useReducedMotion();
 	const lift = reduce ? {} : cardHoverLift;
 	const scrollerRef = useRef<HTMLDivElement>(null);
@@ -178,8 +117,8 @@ export function Testimonials() {
 				viewportMargin="-50px"
 			>
 				<SectionHeader
-					eyebrow="Scholar stories"
-					title="Real students, real funding"
+					eyebrow={stories.eyebrow}
+					title={stories.heading}
 					className="mb-12 lg:mb-16"
 				/>
 			</MotionContainer>
@@ -216,7 +155,7 @@ export function Testimonials() {
 						const hasPost = Boolean(item.embedUrl);
 						return (
 							<MotionItem
-								key={item.name}
+								key={item.id}
 								{...lift}
 								onClick={hasPost ? () => openPost(item) : undefined}
 								role={hasPost ? "button" : undefined}
@@ -292,7 +231,7 @@ export function Testimonials() {
 
 			<p className="relative z-30 mx-auto mt-2 flex max-w-6xl items-center justify-center gap-2 text-center text-xs text-secondary/60">
 				<Info className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
-				Turn off your ad blocker to fully view posts when clicked.
+				{stories.adBlockerNote}
 			</p>
 
 			{/* Embedded LinkedIn post modal */}
@@ -306,7 +245,7 @@ export function Testimonials() {
 					</DialogTitle>
 					<DialogDescription className="sr-only">
 						{active
-							? `Scholar story from ${active.name}, ${active.role}.`
+							? `Scholar story from ${active.name}${active.role ? `, ${active.role}` : ""}.`
 							: "LinkedIn post preview."}
 					</DialogDescription>
 
@@ -323,7 +262,9 @@ export function Testimonials() {
 								</p>
 								<div>
 									<p className="text-secondary">{active.name}</p>
-									<p className="text-sm text-secondary/60">{active.role}</p>
+									{active.role && (
+										<p className="text-sm text-secondary/60">{active.role}</p>
+									)}
 								</div>
 								<p className="text-sm text-secondary/55">
 									It looks like an ad blocker may be stopping this preview from
