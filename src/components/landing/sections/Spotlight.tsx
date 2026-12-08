@@ -16,6 +16,20 @@ type Coverage = {
 
 const coverage: Coverage[] = [
 	{
+		source: "Mindanao Times",
+		title:
+			"iSkolar Academy launched, gives students free platform to showcase projects and theses to sponsors and employers",
+		href: "https://www.mindanaotimes.com.ph/iskolar-academy-launched-gives-students-free-platform-to-showcase-projects-and-theses-to-sponsors-and-employers/",
+		image: "/press/mindanao-times-academy.webp",
+	},
+	{
+		source: "Newsbytes",
+		title:
+			"PH startup launches free platform for students to showcase projects, theses",
+		href: "https://newsbytes.ph/2026/12/05/ph-startup-launches-free-platform-for-students-to-showcase-projects-theses/",
+		image: "/press/newsbytes-academy.webp",
+	},
+	{
 		source: "BitPinas",
 		title:
 			"iSkolar Powers BYC Ventures' Tomorrow Fund Pilot for NCR IT Students",
@@ -67,12 +81,12 @@ export function Spotlight() {
 				/>
 
 				{/* Coverage cards */}
-				<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+				<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 					{coverage.map((item) => (
 						<MotionItem
 							key={item.href}
 							{...lift}
-							className="will-change-transform"
+							className="h-full will-change-transform"
 						>
 							<a
 								href={item.href}
@@ -93,7 +107,7 @@ export function Spotlight() {
 									<span className="text-[11px] font-medium uppercase tracking-[0.16em] text-secondary/50">
 										{item.source}
 									</span>
-									<h3 className="mt-2 text-sm font-medium text-secondary leading-snug text-pretty">
+									<h3 className="mt-2 line-clamp-3 min-h-[4.125em] text-sm font-medium text-secondary leading-snug text-pretty">
 										{item.title}
 									</h3>
 									<span className="mt-auto inline-flex items-center gap-1 pt-5 text-xs text-secondary/60 transition-colors group-hover:text-secondary">

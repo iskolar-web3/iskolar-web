@@ -1,18 +1,11 @@
 import { useReducedMotion } from "framer-motion";
 import {
-	Atom,
-	BookOpen,
 	ChevronLeft,
 	ChevronRight,
-	Compass,
 	ExternalLink,
-	GraduationCap,
 	Linkedin,
 	Loader2,
-	Palette,
-	PenTool,
 	Quote,
-	Sparkles,
 } from "lucide-react";
 import type { KeyboardEvent } from "react";
 import { useEffect, useRef, useState } from "react";
@@ -21,6 +14,7 @@ import {
 	MotionContainer,
 	MotionItem,
 } from "@/components/landing/MotionContainer";
+import { SectionHeader } from "@/components/landing/SectionHeader";
 import {
 	Dialog,
 	DialogContent,
@@ -122,18 +116,6 @@ function postLinkFor(item: Testimonial): string | undefined {
 	return undefined;
 }
 
-// Faint scattered education doodles in the background.
-const doodles = [
-	{ icon: GraduationCap, className: "top-[6%] left-[3%] w-10 h-10 -rotate-12" },
-	{ icon: Atom, className: "top-[10%] right-[8%] w-12 h-12 rotate-6" },
-	{ icon: PenTool, className: "top-[2%] left-[28%] w-7 h-7 rotate-12" },
-	{ icon: Sparkles, className: "top-[24%] right-[3%] w-9 h-9" },
-	{ icon: BookOpen, className: "bottom-[10%] left-[6%] w-11 h-11 rotate-6" },
-	{ icon: Compass, className: "bottom-[6%] right-[10%] w-9 h-9 -rotate-12" },
-	{ icon: Palette, className: "top-[44%] left-[1%] w-8 h-8 rotate-3" },
-	{ icon: Sparkles, className: "bottom-[20%] right-[28%] w-6 h-6 -rotate-6" },
-];
-
 export function Testimonials() {
 	const reduce = useReducedMotion();
 	const lift = reduce ? {} : cardHoverLift;
@@ -167,45 +149,22 @@ export function Testimonials() {
 	return (
 		<section
 			id="testimonials"
-			className="relative overflow-hidden py-20 lg:py-28"
+			className="relative overflow-hidden py-24 lg:py-36 px-4 sm:px-12 lg:px-26"
 		>
-			{/* Decorative doodles */}
-			<div className="pointer-events-none absolute inset-0 hidden sm:block">
-				{doodles.map((doodle) => (
-					<doodle.icon
-						key={doodle.className}
-						className={`absolute text-secondary/[0.07] ${doodle.className}`}
-						strokeWidth={1.5}
-					/>
-				))}
-			</div>
-
 			<MotionContainer
-				className="relative z-30 mx-auto max-w-7xl px-4 sm:px-12 lg:px-26"
+				className="relative z-30 mx-auto max-w-6xl"
 				viewportMargin="-50px"
 			>
-				{/* Header */}
-				<MotionItem className="text-center mb-12 lg:mb-16">
-					<div className="inline-flex items-center gap-2 mb-4">
-						<div
-							className="w-1.5 h-1.5 bg-secondary rounded-full"
-							style={{ animation: "soft-pulse 3s ease-in-out infinite" }}
-						/>
-						<span className="text-xs uppercase tracking-[0.2em] text-secondary/55">
-							Scholar Stories
-						</span>
-					</div>
-					<h2 className="text-3xl sm:text-4xl lg:text-5xl text-secondary text-balance">
-						Real students, real funding
-					</h2>
-					<p className="text-base sm:text-lg text-secondary/70 max-w-xl mx-auto mt-4 text-pretty">
-						Early feedback from the students using iSkolar.
-					</p>
-				</MotionItem>
+				<SectionHeader
+					eyebrow="Scholar stories"
+					title="Real students, real funding"
+					description="Early feedback from the students using iSkolar, posted on their own LinkedIn."
+					className="mb-12 lg:mb-16"
+				/>
 			</MotionContainer>
 
 			{/* Horizontal scroll carousel */}
-			<div className="relative z-30 mx-auto max-w-7xl">
+			<div className="relative z-30 mx-auto max-w-6xl">
 				{/* Edge fades to hint there is more to scroll */}
 				<div className="pointer-events-none absolute inset-y-0 left-0 z-20 w-8 sm:w-16 bg-linear-to-r from-background to-transparent" />
 				<div className="pointer-events-none absolute inset-y-0 right-0 z-20 w-8 sm:w-16 bg-linear-to-l from-background to-transparent" />
@@ -230,7 +189,7 @@ export function Testimonials() {
 
 				<div
 					ref={scrollerRef}
-					className="no-scrollbar flex gap-5 overflow-x-auto snap-x snap-mandatory px-4 sm:px-12 lg:px-26 pt-2 pb-6"
+					className="no-scrollbar flex gap-5 overflow-x-auto snap-x snap-mandatory pt-2 pb-6"
 				>
 					{testimonials.map((item) => {
 						const hasPost = Boolean(item.embedUrl);
@@ -341,7 +300,10 @@ export function Testimonials() {
 							<div className="relative">
 								{embedStatus === "loading" && (
 									<div className="absolute inset-0 z-10 grid place-items-center bg-card text-secondary/60">
-										<Loader2 className="h-6 w-6 animate-spin" strokeWidth={1.75} />
+										<Loader2
+											className="h-6 w-6 animate-spin"
+											strokeWidth={1.75}
+										/>
 									</div>
 								)}
 								<iframe

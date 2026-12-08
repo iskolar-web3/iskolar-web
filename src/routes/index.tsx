@@ -15,6 +15,11 @@ const Journey = lazy(() =>
 		default: m.Journey,
 	})),
 );
+const Testimonials = lazy(() =>
+	import("@/components/landing/sections/Testimonials").then((m) => ({
+		default: m.Testimonials,
+	})),
+);
 const Spotlight = lazy(() =>
 	import("@/components/landing/sections/Spotlight").then((m) => ({
 		default: m.Spotlight,
@@ -76,6 +81,7 @@ function App() {
 			<Suspense fallback={<div className="min-h-[50vh]" />}>
 				<Journey />
 				<Ecosystem />
+				<Testimonials />
 				<Spotlight />
 				<CTA />
 				<FAQ />

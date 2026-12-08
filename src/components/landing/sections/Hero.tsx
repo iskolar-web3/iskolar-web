@@ -7,10 +7,20 @@ import {
 } from "framer-motion";
 import { ArrowDown, ArrowRight, type LucideIcon } from "lucide-react";
 import { useEffect, useRef } from "react";
+import { ecosystemPartners } from "@/components/landing/ecosystem";
 import { BLUE_DUOTONE, BLUE_TINT } from "@/components/landing/partners";
 import { SchoolSeals } from "@/components/landing/SchoolSeals";
 
-const trustLogos = [
+type TrustLogo = {
+	src: string;
+	alt: string;
+	size: string;
+	filter: string;
+	// Icon-only marks show the partner name beside them, like the Ecosystem card.
+	label?: string;
+};
+
+const partnerLogos: TrustLogo[] = [
 	{
 		src: "/partnerships/byc-ventures.png",
 		alt: "BYC Ventures",
@@ -102,6 +112,46 @@ const trustLogos = [
 		filter: BLUE_TINT,
 	},
 ];
+
+// Global ecosystem partners ride the same marquee after the local partners.
+const globalLogos: TrustLogo[] = ecosystemPartners.map((partner) => ({
+	src: partner.logo,
+	alt: partner.name,
+	size: partner.wordmark ? "h-6" : "h-8",
+	filter: BLUE_TINT,
+	label: partner.wordmark ? undefined : partner.name,
+}));
+
+const trustLogos: TrustLogo[] = [...partnerLogos, ...globalLogos];
+
+function TrustLogoItem({
+	logo,
+	decorative = false,
+	className = "",
+}: {
+	logo: TrustLogo;
+	decorative?: boolean;
+	className?: string;
+}) {
+	const img = (
+		<img
+			src={logo.src}
+			alt={logo.label || decorative ? "" : logo.alt}
+			decoding="async"
+			className={`${logo.size} w-auto object-contain ${className}`}
+			style={{ filter: logo.filter }}
+		/>
+	);
+	if (!logo.label) return img;
+	return (
+		<span
+			className={`flex items-center gap-2.5 text-xl text-secondary ${className}`}
+		>
+			{img}
+			<span aria-hidden={decorative}>{logo.label}</span>
+		</span>
+	);
+}
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -284,14 +334,7 @@ export function Hero({ ready = true }: { ready?: boolean }) {
 				{reduce ? (
 					<div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-6">
 						{trustLogos.map((logo) => (
-							<img
-								key={logo.src}
-								src={logo.src}
-								alt={logo.alt}
-								decoding="async"
-								className={`${logo.size} w-auto object-contain`}
-								style={{ filter: logo.filter }}
-							/>
+							<TrustLogoItem key={logo.src} logo={logo} />
 						))}
 					</div>
 				) : (
@@ -304,13 +347,11 @@ export function Hero({ ready = true }: { ready?: boolean }) {
 									className="flex shrink-0 items-center gap-14 pr-14"
 								>
 									{trustLogos.map((logo) => (
-										<img
+										<TrustLogoItem
 											key={logo.src}
-											src={logo.src}
-											alt={copy === 0 ? logo.alt : ""}
-											decoding="async"
-											className={`${logo.size} w-auto object-contain opacity-80`}
-											style={{ filter: logo.filter }}
+											logo={logo}
+											decorative={copy === 1}
+											className="opacity-80"
 										/>
 									))}
 								</div>
