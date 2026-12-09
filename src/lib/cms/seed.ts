@@ -324,17 +324,6 @@ const localPartners: PartnerSeed[] = [
 		"cryptitaplays.org",
 	],
 	[
-		"stellarph",
-		"StellarPH",
-		"community",
-		"/partnerships/stellarph.webp",
-		"solid",
-		7,
-		"StellarPH is a Cebu based startup enabler that inspires, educates, and supports Filipino entrepreneurs through mentorship, training, and community, opening iSkolar to student founders and schools.",
-		"https://stellarph.io/",
-		"stellarph.io",
-	],
-	[
 		"startup-machine",
 		"Startup Machine",
 		"community",
