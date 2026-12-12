@@ -436,7 +436,10 @@ const globalPartners: [
 	["sentry", "Sentry", "/ecosystem/sentry-mark.png", false],
 	["mixpanel", "Mixpanel", "/ecosystem/mixpanel.png", true],
 	["granola", "Granola", "/ecosystem/granola-mark.png", false],
-	["clickhouse", "ClickHouse", "/ecosystem/clickhouse.png", false],
+	["clickhouse", "ClickHouse", "/ecosystem/clickhouse-icon.png", false],
+	["mongodb", "MongoDB", "/ecosystem/mongodb-mark.png", false],
+	["databricks", "Databricks", "/ecosystem/databricks-mark.png", false],
+	["neon", "Neon", "/ecosystem/neon-mark.png", false],
 ];
 
 const partners: PartnersContent = {
