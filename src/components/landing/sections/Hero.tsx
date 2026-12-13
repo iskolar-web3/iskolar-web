@@ -7,6 +7,10 @@ import {
 } from "framer-motion";
 import { ArrowDown, ArrowRight, type LucideIcon } from "lucide-react";
 import { useEffect, useRef } from "react";
+import {
+	GetStartedMenu,
+	type GetStartedTriggerProps,
+} from "@/components/landing/GetStartedMenu";
 import { SchoolSeals } from "@/components/landing/SchoolSeals";
 import { type TrustLogo, trustLogos } from "@/lib/cms/derive";
 import { useSiteContent } from "@/lib/cms/queries";
@@ -58,7 +62,7 @@ const rise: Variants = {
 	},
 };
 
-type CtaLinkProps = {
+type CtaLinkProps = Partial<GetStartedTriggerProps> & {
 	href: string;
 	label: string;
 	icon: LucideIcon;
@@ -74,6 +78,7 @@ function CtaLink({
 	icon: Icon,
 	direction,
 	variant,
+	...anchorProps
 }: CtaLinkProps) {
 	const primary = variant === "primary";
 	const nudge =
@@ -83,6 +88,7 @@ function CtaLink({
 	return (
 		<a
 			href={href}
+			{...anchorProps}
 			className={`group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full px-5 py-3 text-sm font-medium outline-none transition-[transform,box-shadow,border-color,background-color] duration-300 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-secondary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:px-6 sm:text-[15px] lg:min-w-52 ${
 				primary
 					? "bg-secondary text-tertiary shadow-[0_14px_32px_-14px_rgba(58,82,166,0.8)] hover:shadow-[0_20px_40px_-14px_rgba(58,82,166,0.9)]"
@@ -146,7 +152,7 @@ export function Hero({ ready = true }: { ready?: boolean }) {
 			    the logo and the buttons line up with Get Started. */}
 			<motion.div
 				style={{ opacity: fade, y: lift }}
-				className="relative z-10 mx-auto grid w-full max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-6"
+				className="relative z-20 mx-auto grid w-full max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-6"
 				initial={reduce ? "visible" : "hidden"}
 				animate={state}
 				variants={stagger}
@@ -189,13 +195,20 @@ export function Hero({ ready = true }: { ready?: boolean }) {
 						/>
 					)}
 					{hero.secondaryButton.visible && (
-						<CtaLink
+						<GetStartedMenu
 							href={hero.secondaryButton.href}
-							label={hero.secondaryButton.label}
-							icon={ArrowRight}
-							direction="right"
-							variant="secondary"
-						/>
+							className="relative grid"
+						>
+							{(trigger) => (
+								<CtaLink
+									{...trigger}
+									label={hero.secondaryButton.label}
+									icon={ArrowRight}
+									direction="right"
+									variant="secondary"
+								/>
+							)}
+						</GetStartedMenu>
 					)}
 				</motion.div>
 			</motion.div>

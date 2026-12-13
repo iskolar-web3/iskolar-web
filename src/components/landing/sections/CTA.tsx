@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { useEffect, useState } from "react";
+import { GetStartedMenu } from "@/components/landing/GetStartedMenu";
 import { useSiteContent } from "@/lib/cms/queries";
 
 export function CTA() {
@@ -65,48 +66,56 @@ export function CTA() {
 					<p className="mx-auto mt-6 mb-10 max-w-xl text-lg text-tertiary/75 text-pretty">
 						{getStarted.description}
 					</p>
-					<motion.a
-						href={getStarted.button.href}
-						whileHover={
-							reduce
-								? undefined
-								: {
-										y: -2,
-										transition: { type: "spring", stiffness: 260, damping: 22 },
-									}
-						}
-						whileTap={reduce ? undefined : { y: 0 }}
-						className="group inline-flex items-center justify-center gap-2 rounded-full bg-tertiary px-7 py-3.5 font-medium text-secondary shadow-[0_16px_40px_-16px_rgba(0,0,0,0.5)] transition-colors hover:bg-white will-change-transform"
-					>
-						<span className="grid justify-items-center">
-							{/* Invisible sizers reserve the widest label's width so the button never resizes */}
-							{ROTATING_LABELS.map((label) => (
-								<span
-									key={label}
-									aria-hidden
-									className="col-start-1 row-start-1 invisible whitespace-nowrap"
-								>
-									{label}
+					<GetStartedMenu href={getStarted.button.href} side="up">
+						{(trigger) => (
+							<motion.a
+								{...trigger}
+								whileHover={
+									reduce
+										? undefined
+										: {
+												y: -2,
+												transition: {
+													type: "spring",
+													stiffness: 260,
+													damping: 22,
+												},
+											}
+								}
+								whileTap={reduce ? undefined : { y: 0 }}
+								className="group inline-flex items-center justify-center gap-2 rounded-full bg-tertiary px-7 py-3.5 font-medium text-secondary shadow-[0_16px_40px_-16px_rgba(0,0,0,0.5)] transition-colors hover:bg-white will-change-transform"
+							>
+								<span className="grid justify-items-center">
+									{/* Invisible sizers reserve the widest label's width so the button never resizes */}
+									{ROTATING_LABELS.map((label) => (
+										<span
+											key={label}
+											aria-hidden
+											className="col-start-1 row-start-1 invisible whitespace-nowrap"
+										>
+											{label}
+										</span>
+									))}
+									<AnimatePresence mode="wait" initial={false}>
+										<motion.span
+											key={labelIndex}
+											initial={reduce ? { opacity: 1 } : { opacity: 0, y: 8 }}
+											animate={{ opacity: 1, y: 0 }}
+											exit={reduce ? { opacity: 1 } : { opacity: 0, y: -8 }}
+											transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+											className="col-start-1 row-start-1 whitespace-nowrap"
+										>
+											{ROTATING_LABELS[labelIndex % labelCount]}
+										</motion.span>
+									</AnimatePresence>
 								</span>
-							))}
-							<AnimatePresence mode="wait" initial={false}>
-								<motion.span
-									key={labelIndex}
-									initial={reduce ? { opacity: 1 } : { opacity: 0, y: 8 }}
-									animate={{ opacity: 1, y: 0 }}
-									exit={reduce ? { opacity: 1 } : { opacity: 0, y: -8 }}
-									transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-									className="col-start-1 row-start-1 whitespace-nowrap"
-								>
-									{ROTATING_LABELS[labelIndex % labelCount]}
-								</motion.span>
-							</AnimatePresence>
-						</span>
-						<ArrowRight
-							className="h-4 w-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
-							strokeWidth={1.75}
-						/>
-					</motion.a>
+								<ArrowRight
+									className="h-4 w-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
+									strokeWidth={1.75}
+								/>
+							</motion.a>
+						)}
+					</GetStartedMenu>
 				</div>
 			</motion.div>
 		</section>

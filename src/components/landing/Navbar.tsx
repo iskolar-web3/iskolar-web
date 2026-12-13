@@ -2,6 +2,7 @@ import { Link, useLocation } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { GetStartedMenu } from "@/components/landing/GetStartedMenu";
 import { hrefForPage, liveProducts } from "@/lib/cms/derive";
 import { useSiteContent } from "@/lib/cms/queries";
 import type { CmsContent } from "@/lib/cms/schema";
@@ -222,12 +223,16 @@ export default function Navbar() {
 					{/* CTA Button */}
 					<div className="hidden lg:block">
 						{cta.visible && (
-							<a
-								href={cta.href}
-								className="inline-flex items-center justify-center rounded-full bg-secondary px-5 py-2 text-sm font-medium text-tertiary transition-colors hover:bg-secondary/90"
-							>
-								{cta.label}
-							</a>
+							<GetStartedMenu href={cta.href} align="end">
+								{(trigger) => (
+									<a
+										{...trigger}
+										className="inline-flex items-center justify-center rounded-full bg-secondary px-5 py-2 text-sm font-medium text-tertiary transition-colors hover:bg-secondary/90"
+									>
+										{cta.label}
+									</a>
+								)}
+							</GetStartedMenu>
 						)}
 					</div>
 
@@ -346,13 +351,16 @@ export default function Navbar() {
 								</div>
 							))}
 							{cta.visible && (
-								<a
-									href={cta.href}
-									onClick={(e) => handleNavClick(e, cta.href)}
-									className="block w-full mt-4 px-6 py-2.5 text-sm font-medium bg-secondary hover:bg-secondary/90 text-tertiary rounded-full text-center transition-colors"
-								>
-									{cta.label}
-								</a>
+								<GetStartedMenu href={cta.href} inline className="mt-4 block">
+									{(trigger) => (
+										<a
+											{...trigger}
+											className="block w-full px-6 py-2.5 text-sm font-medium bg-secondary hover:bg-secondary/90 text-tertiary rounded-full text-center transition-colors"
+										>
+											{cta.label}
+										</a>
+									)}
+								</GetStartedMenu>
 							)}
 						</div>
 					</motion.div>

@@ -72,7 +72,6 @@ export function Ecosystem() {
 				<div className="mb-14 lg:mb-20 flex flex-col items-center gap-6 text-center">
 					<SectionHeader
 						align="center"
-						eyebrow={ecosystem.eyebrow}
 						title={ecosystem.heading}
 					/>
 					{ecosystem.knowMore.visible && (

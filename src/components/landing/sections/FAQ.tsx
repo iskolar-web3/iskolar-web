@@ -103,7 +103,6 @@ export function FAQ() {
         <div className="lg:sticky lg:top-32 lg:self-start">
           <SectionHeader
             align="left"
-            eyebrow={faq.eyebrow}
             title={faq.heading}
           >
             <div className="mt-8">

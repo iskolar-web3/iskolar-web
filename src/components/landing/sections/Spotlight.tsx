@@ -24,7 +24,6 @@ export function Spotlight() {
 				staggerDelay={0.1}
 			>
 				<SectionHeader
-					eyebrow={press.eyebrow}
 					title={press.heading}
 					className="mb-14 lg:mb-20"
 				/>

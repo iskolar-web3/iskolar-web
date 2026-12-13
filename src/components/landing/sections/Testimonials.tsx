@@ -117,7 +117,6 @@ export function Testimonials() {
 				viewportMargin="-50px"
 			>
 				<SectionHeader
-					eyebrow={stories.eyebrow}
 					title={stories.heading}
 					className="mb-12 lg:mb-16"
 				/>

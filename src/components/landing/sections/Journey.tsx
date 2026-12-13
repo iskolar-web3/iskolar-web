@@ -252,7 +252,7 @@ export function Journey() {
 		<section id="products" className="relative pt-24 lg:pt-36">
 			<div className="relative z-30 mx-auto max-w-6xl px-4 sm:px-12 lg:px-0">
 				<MotionContainer className="mb-0 lg:mb-2" viewportMargin="-50px">
-					<SectionHeader eyebrow={section.eyebrow} title={section.heading} />
+					<SectionHeader title={section.heading} />
 				</MotionContainer>
 			</div>
 
