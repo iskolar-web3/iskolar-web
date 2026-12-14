@@ -437,9 +437,9 @@ const globalPartners: [
 	["mixpanel", "Mixpanel", "/ecosystem/mixpanel.png", true],
 	["granola", "Granola", "/ecosystem/granola-mark.png", false],
 	["clickhouse", "ClickHouse", "/ecosystem/clickhouse-icon.png", false],
-	["mongodb", "MongoDB", "/ecosystem/mongodb-mark.png", false],
-	["databricks", "Databricks", "/ecosystem/databricks-mark.png", false],
-	["neon", "Neon", "/ecosystem/neon-mark.png", false],
+	["mongodb", "MongoDB", "/ecosystem/mongodb.png", false],
+	["databricks", "Databricks", "/ecosystem/databricks.png", false],
+	["neon", "Neon", "/ecosystem/neon.png", false],
 ];
 
 const partners: PartnersContent = {
@@ -829,6 +829,12 @@ const stories: [name: string, role: string, quote: string, postUrl: string][] =
 
 const press: [outlet: string, headline: string, href: string, image: string][] =
 	[
+		[
+			"EdTech Innovation Hub",
+			"iSkolar opens free platform for student research and prototypes in the Philippines",
+			"https://www.edtechinnovationhub.com/news/iskolar-opens-free-platform-for-student-research-and-prototypes-in-the-philippines",
+			"/press/etih-academy.webp",
+		],
 		[
 			"Mindanao Times",
 			"iSkolar Academy launched, gives students free platform to showcase projects and theses to sponsors and employers",
