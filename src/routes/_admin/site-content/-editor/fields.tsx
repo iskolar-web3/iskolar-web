@@ -865,9 +865,14 @@ function ListField({ spec, path }: { spec: ListSpec; path: CmsPath }) {
 
 	function add() {
 		const key = newId();
-		keys.current = [...keys.current, key];
 		added.current.add(key);
 		setOpen((current) => new Set(current).add(key));
+		if (spec.addToTop) {
+			keys.current = [key, ...keys.current];
+			update(path, [spec.newItem(), ...items]);
+			return;
+		}
+		keys.current = [...keys.current, key];
 		update(path, [...items, spec.newItem()]);
 	}
 

@@ -833,7 +833,7 @@ const press: [outlet: string, headline: string, href: string, image: string][] =
 			"EdTech Innovation Hub",
 			"iSkolar opens free platform for student research and prototypes in the Philippines",
 			"https://www.edtechinnovationhub.com/news/iskolar-opens-free-platform-for-student-research-and-prototypes-in-the-philippines",
-			"/press/etih-academy.webp",
+			"/press/etih.webp",
 		],
 		[
 			"Mindanao Times",

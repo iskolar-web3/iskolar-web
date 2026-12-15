@@ -36,6 +36,8 @@ export type ListSpec = Base & {
 	fields: FieldSpec[];
 	itemLabel: (item: Item, index: number, ctx: EditorContext) => string;
 	newItem: () => Item;
+	/** Put a new item first instead of last, for lists shown newest first. */
+	addToTop?: boolean;
 	/** Lets one field follow another while the user types, e.g. a slug from a name. */
 	onItemChange?: (prev: Item, next: Item, isNew: boolean) => Item;
 };
@@ -791,6 +793,7 @@ const home: DocumentSpec = {
 						key: "items",
 						label: "Articles",
 						itemName: "article",
+						addToTop: true,
 						fields: [
 							text("outlet", "Outlet"),
 							textarea("headline", "Headline", { rows: 2 }),

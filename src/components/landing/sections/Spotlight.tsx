@@ -29,18 +29,18 @@ export function Spotlight() {
 				/>
 
 				{/* Coverage cards */}
-				<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+				<div className="flex flex-wrap justify-center gap-4">
 					{press.items.map((item) => (
 						<MotionItem
 							key={item.id}
 							{...lift}
-							className="h-full will-change-transform"
+							className="flex w-full will-change-transform sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-2rem)/3)] xl:w-[calc((100%-3rem)/4)]"
 						>
 							<a
 								href={item.href}
 								target="_blank"
 								rel="noopener noreferrer"
-								className="group flex h-full flex-col rounded-3xl border border-secondary/10 bg-card/80 p-2 backdrop-blur outline-none transition-colors hover:border-secondary/25 focus-visible:ring-2 focus-visible:ring-secondary/40"
+								className="group flex h-full w-full flex-col rounded-3xl border border-secondary/10 bg-card/80 p-2 backdrop-blur outline-none transition-colors hover:border-secondary/25 focus-visible:ring-2 focus-visible:ring-secondary/40"
 							>
 								<div className="relative aspect-1200/630 overflow-hidden rounded-[1.25rem] bg-secondary/5">
 									<img
