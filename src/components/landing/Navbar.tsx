@@ -223,7 +223,7 @@ export default function Navbar() {
 					{/* CTA Button */}
 					<div className="hidden lg:block">
 						{cta.visible && (
-							<GetStartedMenu href={cta.href} align="end">
+							<GetStartedMenu align="end">
 								{(trigger) => (
 									<a
 										{...trigger}
@@ -351,7 +351,7 @@ export default function Navbar() {
 								</div>
 							))}
 							{cta.visible && (
-								<GetStartedMenu href={cta.href} inline className="mt-4 block">
+								<GetStartedMenu inline className="mt-4 block">
 									{(trigger) => (
 										<a
 											{...trigger}

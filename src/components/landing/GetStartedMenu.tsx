@@ -20,8 +20,6 @@ export type GetStartedTriggerProps = {
 };
 
 type Props = {
-	/** Where the button itself goes when no product is picked. */
-	href: string;
 	/** Renders the button. Spread `props` onto the anchor. */
 	children: (props: GetStartedTriggerProps) => React.ReactNode;
 	/** Which way the menu opens. Defaults to below the button. */
@@ -40,12 +38,11 @@ const alignClass = {
 
 /**
  * Wraps a "Get Started" button. Hovering (or focusing) it lists the live
- * products, and picking one sends the visitor to that product. Clicking the
- * button itself still goes to `href`. On touch screens the first tap opens the
- * list, since there is no hover.
+ * products, and picking one sends the visitor to that product. The button
+ * itself never navigates. On touch screens a tap opens the list, since there
+ * is no hover.
  */
 export function GetStartedMenu({
-	href,
 	children,
 	side = "down",
 	align = "center",
@@ -82,13 +79,12 @@ export function GetStartedMenu({
 	}, [open]);
 
 	const triggerProps: GetStartedTriggerProps = {
-		href,
+		// The button never navigates. Only the product links in the list do.
+		href: "#",
 		onClick: (event) => {
-			const touchOnly = window.matchMedia("(hover: none)").matches;
-			if (touchOnly && products.length > 0 && !open) {
-				event.preventDefault();
-				setOpen(true);
-			}
+			event.preventDefault();
+			// Touch screens have no hover, so a tap opens the list.
+			if (window.matchMedia("(hover: none)").matches) setOpen(true);
 		},
 		"aria-haspopup": "menu",
 		"aria-expanded": open,

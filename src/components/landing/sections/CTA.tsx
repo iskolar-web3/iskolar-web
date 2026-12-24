@@ -66,7 +66,7 @@ export function CTA() {
 					<p className="mx-auto mt-6 mb-10 max-w-xl text-lg text-tertiary/75 text-pretty">
 						{getStarted.description}
 					</p>
-					<GetStartedMenu href={getStarted.button.href} side="up">
+					<GetStartedMenu side="up">
 						{(trigger) => (
 							<motion.a
 								{...trigger}

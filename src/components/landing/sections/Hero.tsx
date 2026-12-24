@@ -196,7 +196,6 @@ export function Hero({ ready = true }: { ready?: boolean }) {
 					)}
 					{hero.secondaryButton.visible && (
 						<GetStartedMenu
-							href={hero.secondaryButton.href}
 							className="relative grid"
 						>
 							{(trigger) => (
