@@ -162,7 +162,7 @@ export function Ecosystem() {
 											className={`object-contain transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none ${
 												group.style === "grid"
 													? "h-12 w-full max-w-20"
-													: "h-20 w-full max-w-72"
+													: "h-20 min-h-0 w-full max-w-72"
 											}`}
 										/>
 									))}

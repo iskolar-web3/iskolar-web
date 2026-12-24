@@ -313,6 +313,17 @@ const localPartners: PartnerSeed[] = [
 		"talentvault.hellojia.ai",
 	],
 	[
+		"wps-office",
+		"WPS Office",
+		"company",
+		"/partnerships/wps-office.webp",
+		"solid",
+		8,
+		"WPS Office is an office productivity suite bringing its education perks to the iSkolar community, giving Filipino learners and educators more tools for their studies and work.",
+		"https://global.wps.com/activity/web/education-zone/share?entry_source=promo_link&promo_code=PH_EDU_PERKS_ISKOLAR",
+		"wps.com",
+	],
+	[
 		"cryptita-plays",
 		"Cryptita Plays",
 		"community",
