@@ -13,7 +13,7 @@ export function SchoolSeals({
 }) {
 	return (
 		<div>
-			<p className="mb-3 text-center text-[11px] font-medium uppercase tracking-[0.2em] text-secondary/45">
+			<p className="mb-3 text-center text-sm font-medium text-secondary/45">
 				{heading}
 			</p>
 			{/* Spread edge to edge across the hero width, one row from phones up */}

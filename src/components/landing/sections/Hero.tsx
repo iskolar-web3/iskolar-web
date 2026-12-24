@@ -235,7 +235,7 @@ export function Hero({ ready = true }: { ready?: boolean }) {
 					visible: { opacity: 1, transition: { delay: 0.75, duration: 0.8 } },
 				}}
 			>
-				<p className="mb-4 text-center text-[11px] font-medium uppercase tracking-[0.2em] text-secondary/45">
+				<p className="mb-4 text-center text-sm font-medium text-secondary/45">
 					{trustedBy.heading}
 				</p>
 				{reduce ? (

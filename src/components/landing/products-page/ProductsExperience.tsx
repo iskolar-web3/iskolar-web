@@ -137,7 +137,7 @@ function ProductCard({
 							/>
 						</span>
 						<div className="min-w-0">
-							<p className="text-[11px] font-medium uppercase tracking-[0.2em] tabular-nums opacity-60">
+							<p className="text-xs font-medium tabular-nums opacity-60">
 								Stop {String(index + 1).padStart(2, "0")}
 							</p>
 							<p className="mt-1 text-sm opacity-85">{product.stage}</p>
@@ -496,7 +496,7 @@ export default function ProductsExperience() {
 							description={page.heroDescription}
 						/>
 						<MotionItem className="mt-8 flex flex-col items-center gap-3 text-secondary/60">
-							<span className="text-[11px] uppercase tracking-[0.22em]">
+							<span className="text-xs">
 								{page.scrollPrompt}
 							</span>
 							<span

@@ -239,7 +239,7 @@ export function Roadmap() {
               className="w-1.5 h-1.5 bg-secondary rounded-full"
               style={{ animation: "soft-pulse 3s ease-in-out infinite" }}
             />
-            <span className="text-xs uppercase tracking-[0.2em] text-secondary/55">
+            <span className="text-xs text-secondary/55">
               Roadmap
             </span>
           </div>
@@ -308,7 +308,7 @@ export function Roadmap() {
                   <div className={`lg:w-[calc(50%-2rem)] ${index % 2 === 0 ? "lg:text-right lg:pr-8" : "lg:pl-8"}`}>
                     <div className="relative border-y border-secondary/15 py-6">
                       <div className={`flex flex-wrap items-center gap-2.5 mb-3 ${index % 2 === 0 ? "lg:justify-end" : ""}`}>
-                        <span className="inline-flex items-center rounded-full bg-secondary/10 px-3 py-1 text-xs uppercase tracking-[0.12em] text-secondary">
+                        <span className="inline-flex items-center rounded-full bg-secondary/10 px-3 py-1 text-xs text-secondary">
                           {milestone.quarter}
                         </span>
                       </div>

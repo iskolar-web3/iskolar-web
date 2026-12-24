@@ -79,7 +79,7 @@ export function Footer() {
 
             {columns.map((column) => (
               <div key={column.id}>
-                <h4 className="text-secondary/50 text-[11px] font-medium uppercase tracking-[0.18em] mb-4">{column.heading}</h4>
+                <h4 className="text-secondary/50 text-sm font-medium mb-4">{column.heading}</h4>
                 <ul className="space-y-3">
                   {column.links.map((link) => (
                     <li key={`${link.name}-${link.href}`}>
@@ -94,7 +94,7 @@ export function Footer() {
 
             {/* Contact */}
             <div>
-              <h4 className="text-secondary/50 text-[11px] font-medium uppercase tracking-[0.18em] mb-4">{footer.contactHeading}</h4>
+              <h4 className="text-secondary/50 text-sm font-medium mb-4">{footer.contactHeading}</h4>
               <a
                 href={GMAIL_COMPOSE_URL}
                 onClick={handleEmailClick}

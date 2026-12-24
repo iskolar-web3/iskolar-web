@@ -36,7 +36,7 @@ export function Partnerships() {
 							<div className="grid grid-cols-1 items-start gap-8 py-12 lg:grid-cols-12 lg:gap-10 lg:py-16">
 								{/* Name + category */}
 								<div className="lg:col-span-3">
-									<h3 className="text-lg sm:text-xl uppercase tracking-wide text-secondary">
+									<h3 className="text-lg sm:text-xl text-secondary">
 										{partner.name}
 									</h3>
 									<p className="mt-1 text-sm italic text-secondary/55">

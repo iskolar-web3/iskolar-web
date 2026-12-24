@@ -52,7 +52,7 @@ export function Spotlight() {
 								</div>
 
 								<div className="flex grow flex-col px-3 pt-4 pb-3">
-									<span className="text-[11px] font-medium uppercase tracking-[0.16em] text-secondary/50">
+									<span className="text-xs font-medium text-secondary/50">
 										{item.outlet}
 									</span>
 									<h3 className="mt-2 line-clamp-3 min-h-[4.125em] text-sm font-medium text-secondary leading-snug text-pretty">

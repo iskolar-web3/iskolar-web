@@ -28,7 +28,7 @@ function SocialLogo({ social }: { social: Social }) {
 				aria-hidden
 				className="pointer-events-none absolute inset-x-0 top-full hidden translate-y-1 flex-col items-center gap-2 whitespace-nowrap opacity-0 transition-[opacity,transform] duration-300 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 sm:flex motion-reduce:transition-none"
 			>
-				<span className="text-sm uppercase tracking-[0.22em] text-secondary">
+				<span className="text-sm text-secondary">
 					{social.name}
 				</span>
 				<span className="h-px w-10 origin-center scale-x-0 bg-secondary/40 transition-transform delay-75 duration-500 ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100 motion-reduce:transition-none" />

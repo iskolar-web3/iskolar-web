@@ -67,7 +67,7 @@ export function TargetUsers() {
               className="w-1.5 h-1.5 bg-secondary rounded-full"
               style={{ animation: "soft-pulse 3s ease-in-out infinite" }}
             />
-            <span className="text-xs uppercase tracking-[0.2em] text-secondary/55">
+            <span className="text-xs text-secondary/55">
               Who it's for
             </span>
           </div>
@@ -108,7 +108,7 @@ export function TargetUsers() {
                   <h3 className="text-2xl sm:text-[1.75rem] text-secondary leading-snug">
                     {user.title}
                   </h3>
-                  <p className="mt-1.5 text-[12px] uppercase tracking-[0.18em] text-secondary/55">
+                  <p className="mt-1.5 text-sm text-secondary/55">
                     {user.subtitle}
                   </p>
                 </div>

@@ -29,7 +29,7 @@ export function SectionHeader({
 			className={`${centered ? "text-center mx-auto" : ""} max-w-2xl ${className}`}
 		>
 			{eyebrow && (
-				<span className="inline-flex items-center gap-2 rounded-full border border-secondary/15 bg-card/70 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-secondary/70 backdrop-blur">
+				<span className="inline-flex items-center gap-2 rounded-full border border-secondary/15 bg-card/70 px-3 py-1 text-xs font-medium text-secondary/70 backdrop-blur">
 					<span
 						className="h-1.5 w-1.5 rounded-full bg-secondary"
 						style={{ animation: "soft-pulse 3s ease-in-out infinite" }}

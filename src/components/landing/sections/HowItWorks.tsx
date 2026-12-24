@@ -117,7 +117,7 @@ function PersonaLabel({
 	label: string;
 }) {
 	return (
-		<span className="inline-flex items-center gap-2 rounded-full border border-secondary/20 bg-card px-4 py-1.5 text-xs uppercase tracking-[0.18em] text-secondary shadow-sm">
+		<span className="inline-flex items-center gap-2 rounded-full border border-secondary/20 bg-card px-4 py-1.5 text-xs text-secondary shadow-sm">
 			<Icon className="w-4 h-4" strokeWidth={1.75} />
 			{label}
 		</span>
@@ -176,7 +176,7 @@ export function HowItWorks() {
 								className="w-1.5 h-1.5 bg-secondary rounded-full"
 								style={{ animation: "soft-pulse 3s ease-in-out infinite" }}
 							/>
-							<span className="text-sm text-secondary/80 uppercase tracking-wider">
+							<span className="text-sm text-secondary/80">
 								How it works
 							</span>
 						</div>

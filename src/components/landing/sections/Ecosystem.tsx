@@ -130,7 +130,7 @@ export function Ecosystem() {
 								))}
 							</ul>
 							<div className="px-4 pt-5 pb-4 lg:flex lg:w-[34%] lg:flex-col lg:justify-center lg:pt-4">
-								<h3 className="text-xs font-medium uppercase tracking-[0.16em] text-secondary">
+								<h3 className="text-sm font-medium text-secondary">
 									{tier.title}
 								</h3>
 								<p className="mt-2 text-sm text-secondary/60 leading-relaxed text-pretty">
@@ -168,7 +168,7 @@ export function Ecosystem() {
 									))}
 								</div>
 								<div className="px-4 pt-5 pb-4">
-									<h3 className="text-xs font-medium uppercase tracking-[0.16em] text-secondary">
+									<h3 className="text-sm font-medium text-secondary">
 										{group.title}
 									</h3>
 									<p className="mt-2 text-sm text-secondary/60 leading-relaxed text-pretty">

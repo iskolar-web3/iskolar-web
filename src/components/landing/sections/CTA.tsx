@@ -53,7 +53,7 @@ export function CTA() {
 				/>
 
 				<div className="relative z-10">
-					<span className="inline-flex items-center gap-2 rounded-full border border-tertiary/20 bg-tertiary/10 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-tertiary/80">
+					<span className="inline-flex items-center gap-2 rounded-full border border-tertiary/20 bg-tertiary/10 px-3 py-1 text-xs font-medium text-tertiary/80">
 						<span
 							className="h-1.5 w-1.5 rounded-full bg-tertiary"
 							style={{ animation: "soft-pulse 3s ease-in-out infinite" }}
